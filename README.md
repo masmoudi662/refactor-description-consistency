@@ -97,7 +97,7 @@ PRs matching none of these patterns were excluded. Our study focuses on refactor
 
 To avoid ambiguity, we kept only PRs whose title and description match exactly one category; PRs matching several categories were excluded. We then drew a stratified random sample of 40 PRs per type (**200 PRs** total) and split it across the 4 team members (50 each, 10 per type) for our internal annotation.
 
-For the class-wide annotation, **50 PRs** were selected: **[how the 50 PRs were chosen]**. These 50 PRs were labeled by annotators from other teams, and the **45** with a clear majority label form the released dataset.
+For the class-wide annotation, **50 PRs** were selected: we selected randomly 50 prs from the 200 prs to be annotated. These 50 PRs were labeled by annotators from other teams, and the **45** with a clear majority label form the released dataset.
 
 ## **Labels**
 
