@@ -1,0 +1,3325 @@
+id,title,body,code_changes,label
+2844251494,refactor: move Next.js app to apps/nextjs directory,"# Move Next.js app to apps/nextjs directory
+
+This PR moves the Next.js application from the repository root to `apps/nextjs` folder to better organize the monorepo structure.
+
+## Changes Made
+1. Monorepo Configuration:
+   ```json
+   ""workspaces"": [
+     ""apps/nextjs"",
+     ""packages/*""
+   ]
+   ```
+2. Package Management:
+   - Moved all Next.js-specific dependencies to apps/nextjs/package.json
+   - Cleaned up root package.json to only contain monorepo-level dependencies
+   - Updated workspace scripts to use pnpm workspace filtering
+
+3. File Structure:
+   - Created apps/nextjs directory
+   - Moved Next.js related directories (app/, components/, hooks/, lib/, gem/) to apps/nextjs
+   - Moved configuration files (next.config.ts, tailwind.config.ts, etc.) to apps/nextjs
+   - Preserved git history during moves
+
+4. Configuration Updates:
+   - Updated drizzle.config.ts paths for moved Next.js app
+   - Updated TypeScript configuration for workspace setup
+
+## Testing Performed
+- ✅ Ran `pnpm install` to verify workspace configuration
+- ✅ Ran `pnpm lint` in apps/nextjs - passed
+- ✅ Ran `pnpm typecheck` in apps/nextjs - passed
+
+## Link to Devin run
+https://app.devin.ai/sessions/316a3389cbe84c92aed1c0d3e52c5e4b
+
+## Requested by
+Razvan","Changed files (83): .gitignore, apps/nextjs/app/(dashboard)/dashboard/layout.tsx, apps/nextjs/app/(dashboard)/dashboard/log-view.tsx, apps/nextjs/app/(dashboard)/dashboard/page.tsx, apps/nextjs/app/(dashboard)/dashboard/pull-request-filter.tsx, apps/nextjs/app/(dashboard)/dashboard/pull-request.tsx, apps/nextjs/app/(dashboard)/dashboard/settings/page.tsx, apps/nextjs/app/(dashboard)/dashboard/types.ts, apps/nextjs/app/(dashboard)/layout.tsx, apps/nextjs/app/(dashboard)/page.test.ts, apps/nextjs/app/(dashboard)/page.tsx, apps/nextjs/app/(dashboard)/pricing/page.tsx, apps/nextjs/app/(dashboard)/pricing/submit-button.tsx, apps/nextjs/app/(dashboard)/signin/[[...signin]]/page.tsx, apps/nextjs/app/(dashboard)/signup/[[...signup]]/page.tsx, apps/nextjs/app/api/generate-tests/route.ts, apps/nextjs/app/api/generate-tests/schema.ts, apps/nextjs/app/api/github/webhook/route.ts, apps/nextjs/app/api/stripe/checkout/route.ts, apps/nextjs/app/api/stripe/webhook/route.ts, apps/nextjs/app/api/test/assert-bearer/route.ts, apps/nextjs/app/globals.css, apps/nextjs/app/icon.tsx, apps/nextjs/app/layout.tsx, apps/nextjs/app/not-found.tsx, apps/nextjs/components.json, apps/nextjs/components/Favicon.tsx, apps/nextjs/components/logo.tsx, apps/nextjs/components/ui/avatar.tsx, apps/nextjs/components/ui/badge.tsx
+--- .gitignore (modified, +5 -8)
+@@ -10,12 +10,12 @@ node_modules/
+ # testing
+ /coverage
+ 
+-# next.js
+-/.next/
+-/out/
++# Next.js
++apps/nextjs/.next/
++apps/nextjs/out/
+ 
+ # production
+-/build
++apps/nextjs/build
+ 
+ # Build outputs
+ dist/
+@@ -49,10 +49,7 @@ next-env.d.ts
+ docker-compose.override.yml
+ docker-compose.yml
+ 
+-# screenshots
+-screenshots/
+-
+-# browser data
++# Shortest
+ .shortest/
+ 
+ # tarball
+--- apps/nextjs/app/(dashboard)/dashboard/layout.tsx (renamed, +0 -0)
+
+--- apps/nextjs/app/(dashboard)/dashboard/log-view.tsx (renamed, +0 -0)
+
+--- apps/nextjs/app/(dashboard)/dashboard/page.tsx (renamed, +0 -0)
+
+--- apps/nextjs/app/(dashboard)/dashboard/pull-request-filter.tsx (renamed, +0 -0)
+
+--- apps/nextjs/app/(dashboard)/dashboard/pull-request.tsx (renamed, +0 -0)
+
+--- apps/nextjs/app/(dashboard)/dashboard/settings/page.tsx (renamed, +0 -0)
+
+--- apps/nextjs/app/(dashboard)/dashboard/types.ts (renamed, +0 -0)
+
+--- apps/nextjs/app/(dashboard)/layout.tsx (renamed, +0 -0)
+
+--- apps/nextjs/app/(dashboard)/page.test.ts (renamed, +0 -0)
+
+--- apps/nextjs/app/(dashboard)/page.tsx (renamed, +0 -0)
+
+--- apps/nextjs/app/(dashboard)/pricing/page.tsx (renamed, +0 -0)
+
+--- apps/nextjs/app/(dashboard)/pricing/submit-button.tsx (renamed, +0 -0)
+
+--- apps/nextjs/app/(dashboard)/signin/[[...signin]]/page.tsx (renamed, +0 -0)
+
+--- apps/nextjs/app/(dashboard)/signup/[[...signup]]/page.tsx (renamed, +0 -0)
+
+--- apps/nextjs/app/api/generate-tests/route.ts (renamed, +0 -0)
+
+--- apps/nextjs/app/api/generate-tests/schema.ts (renamed, +0 -0)
+
+--- apps/nextjs/app/api/github/webhook/route.ts (renamed, +0 -0)
+
+--- apps/nextjs/app/api/stripe/checkout/route.ts (renamed, +0 -0)
+
+--- apps/nextjs/app/api/stripe/webhook/route.ts (renamed, +0 -0)
+
+--- apps/nextjs/app/api/test/assert-bearer/route.ts (renamed, +0 -0)
+
+--- apps/nextjs/app/globals.css (renamed, +0 -0)
+
+--- apps/nextjs/app/icon.tsx (renamed, +0 -0)
+
+--- apps/nextjs/app/layout.tsx (renamed, +0 -0)
+
+--- apps/nextjs/app/not-found.tsx (renamed, +0 -0)
+
+--- apps/nextjs/components.json (renamed, +0 -0)
+
+--- apps/nextjs/components/Favicon.tsx (renamed, +0 -0)
+
+--- apps/nextjs/components/logo.tsx (renamed, +0 -0)
+
+--- apps/nextjs/components/ui/avatar.tsx (renamed, +0 -0)
+
+--- apps/nextjs/components/ui/badge.tsx (renamed, +0 -0)
+
+--- apps/nextjs/components/ui/button.tsx (renamed, +0 -0)
+
+--- apps/nextjs/components/ui/card.tsx (renamed, +0 -0)
+
+--- apps/nextjs/components/ui/checkbox.tsx (renamed, +0 -0)
+
+--- apps/nextjs/components/ui/command.tsx (renamed, +0 -0)
+
+--- apps/nextjs/components/ui/dialog.tsx (renamed, +0 -0)
+
+--- apps/nextjs/components/ui/drawer.tsx (renamed, +0 -0)
+
+--- apps/nextjs/components/ui/dropdown-menu.tsx (renamed, +0 -0)
+
+--- apps/nextjs/components/ui/input.tsx (renamed, +0 -0)
+
+--- apps/nextjs/components/ui/label.tsx (renamed, +0 -0)
+
+--- apps/nextjs/components/ui/popover.tsx (renamed, +0 -0)
+
+--- apps/nextjs/components/ui/radio-group.tsx (renamed, +0 -0)
+
+--- apps/nextjs/components/ui/sheet.tsx (renamed, +0 -0)
+
+--- apps/nextjs/components/ui/toast.tsx (renamed, +0 -0)
+
+--- apps/nextjs/components/ui/toaster.tsx (renamed, +0 -0)
+
+--- apps/nextjs/hooks/use-log-groups.ts (renamed, +0 -0)
+
+--- apps/nextjs/hooks/use-toast.ts (renamed, +0 -0)
+
+--- apps/nextjs/lib/config/index.ts (renamed, +0 -0)
+
+--- apps/nextjs/lib/config/schema.ts (renamed, +0 -0)
+
+--- apps/nextjs/lib/constants.ts (renamed, +0 -0)
+
+--- apps/nextjs/lib/db/cleanup.ts (renamed, +0 -0)
+
+--- apps/nextjs/lib/db/drizzle.ts (renamed, +0 -0)
+
+--- apps/nextjs/lib/db/migrate.ts (renamed, +0 -0)
+
+--- apps/nextjs/lib/db/migrations/0000_messy_blur.sql (renamed, +0 -0)
+
+--- apps/nextjs/lib/db/migrations/0001_bizarre_gauntlet.sql (renamed, +0 -0)
+
+--- apps/nextjs/lib/db/migrations/0002_legal_victor_mancha.sql (renamed, +0 -0)
+
+--- apps/nextjs/lib/db/migrations/0003_exotic_goliath.sql (renamed, +0 -0)
+
+--- apps/nextjs/lib/db/migrations/0004_dear_the_liberteens.sql (renamed, +0 -0)
+
+--- apps/nextjs/lib/db/migrations/meta/0000_snapshot.json (renamed, +0 -0)
+
+--- apps/nextjs/lib/db/migrations/meta/0001_snapshot.json (renamed, +0 -0)
+
+--- apps/nextjs/lib/db/migrations/meta/0002_snapshot.json (renamed, +0 -0)
+
+--- apps/nextjs/lib/db/migrations/meta/0003_snapshot.json (renamed, +0 -0)
+
+--- apps/nextjs/lib/db/migrations/meta/0004_snapshot.json (renamed, +0 -0)
+
+--- apps/nextjs/lib/db/migrations/meta/_journal.json (renamed, +0 -0)
+
+--- apps/nextjs/lib/db/queries.ts (renamed, +0 -0)
+
+--- apps/nextjs/lib/db/schema.ts (renamed, +0 -0)
+
+--- apps/nextjs/lib/db/seed.ts (renamed, +0 -0)
+
+--- apps/nextjs/lib/github.ts (renamed, +0 -0)
+
+--- apps/nextjs/lib/payments/actions.ts (renamed, +0 -0)
+
+--- apps/nextjs/lib/payments/stripe.ts (ren",Out of scope
+3178964498,Move SQL operations from admin/notebooks/pages.php to PageRepository,"This PR refactors the page management functionality by moving SQL operations from the controller layer to the repository layer, improving code organization and following the established repository pattern.
+
+## Changes Made
+
+**Added to `PageRepository.php`:**
+- `insert(int $notebook_id, string $number, string $created_at): int` - Creates new page records and returns the new page ID
+- `update(int $page_id, int $notebook_id, string $number, string $created_at): void` - Updates existing page records
+
+**Refactored `page.php` controller:**
+- Replaced direct `$mla_database->executeSQL()` calls with repository method calls
+- Eliminated 11 lines of inline SQL code
+- Maintained all existing functionality and error handling
+
+## Before:
+```php
+// Direct SQL in controller
+$mla_database->executeSQL(
+    ""UPDATE pages SET notebook_id = ?, number = ?, created_at = ? WHERE page_id = ?"",
+    'issi',
+    [$notebook_id, $number, $created_at, $page_id]
+);
+
+$mla_database->executeSQL(
+    ""INSERT INTO pages (notebook_id, number, created_at) VALUES (?, ?, ?)"",
+    'iss',
+    [$notebook_id, $number, $created_at]
+);
+```
+
+## After:
+```php
+// Clean repository method calls
+$repo->update($page_id, $notebook_id, $number, $created_at);
+$new_page_id = $repo->insert($notebook_id, $number, $created_at);
+```
+
+This change follows the same patterns established in other repositories like `NotebookRepository` and `PartsOSSStatusRepository`, improving code maintainability and separation of concerns.
+
+Fixes #22.
+
+<!-- START COPILOT CODING AGENT TIPS -->
+---
+
+💬 Share your feedback on Copilot coding agent for the chance to win a $200 gift card! Click [here](https://survey.alchemer.com/s3/8343779/Copilot-Coding-agent) to start the survey.","Changed files (22): classes/Database/Database.php, classes/Database/DbInterface.php, classes/Database/EpisodeRepository.php, classes/Database/LivestreamFactory.php, classes/Database/LivestreamsRepository.php, classes/Database/PageRepository.php, classes/Media/LocalLivestream.php, classes/Media/RemoteLivestream.php, db_schemas/05_livestreams/create_more_space_for_thumbs.sql, prepend.php, templates/admin/episodes/create.tpl.php, templates/admin/episodes/episode.tpl.php, templates/admin/episodes/index.tpl.php, templates/admin/livestreams/index.tpl.php, templates/admin/poll/twitch_livestreams.tpl.php, templates/layout/admin_base.tpl.php, wwwroot/admin/episodes/create.php, wwwroot/admin/episodes/episode.php, wwwroot/admin/notebooks/pages/page.php, wwwroot/admin/poll/twitch_livestreams.php, wwwroot/admin/poll/youtube_livestreams.php, wwwroot/admin/youtube/poll_livestreams.php
+--- classes/Database/Database.php (modified, +20 -0)
+@@ -240,6 +240,26 @@ public function insertRecord($tablename, $ignore_duplicate_keys, $paramtypes, $r
+         }
+     }
+ 
++    public function updateFromRecord(
++        string $tablename,
++        string $paramtypes,
++        $record,
++        string $where
++    ) {
++        $vars = NULL;
++        if (strlen($paramtypes) != (is_countable($record) ? count($record) : 0)) {
++            throw new \Database\EDatabaseException(__FUNCTION__ . "": Num elements in paramtype string != num of bind variables in record array. "" . strlen($paramtypes) . "" != "" . (is_countable($record) ? count($record) : 0));
++        }
++
++        foreach ($record as $key => $val) {
++            $vars .= ""`"" . $key . ""` = ?, "";
++        }
++        $vars = rtrim($vars, "", "");
++
++        return $this->executeSQL(""UPDATE `"" . trim($tablename, "" `"") . ""` SET {$vars} WHERE {$where}"", $paramtypes, $record);
++    }
++
++
+     /**
+      * 11 June 2025 help Rob create new domains on DH
+      * @throws \Database\EDatabaseException
+--- classes/Database/DbInterface.php (modified, +1 -0)
+@@ -5,6 +5,7 @@ interface DbInterface {
+     // This DbInterface is more of a proof of concept than anything useful, per se
+     // I just want a bit of a check on class type as I move toward dependency injection
+     public function insertFromRecord(string $tablename, string $paramtypes, $record);
++    public function updateFromRecord(string $tablename, string $paramtypes, $record, string $where);
+     public function fetchResults($sql, $paramtypes = null, $var1 = null);
+     public function executeSQL($sql, $paramtypes = null, $var1 = null);
+     public function insertId(): ?int;
+--- classes/Database/EpisodeRepository.php (modified, +32 -0)
+@@ -38,6 +38,38 @@ public function findAll(): array
+         return $episodes;
+     }
+ 
++    public function findById(int $episode_id): ?Episode
++    {
++        $results = $this->db->fetchResults(
++            ""SELECT episode_id, title, episode_english_description, livestream_id, created_at FROM episodes WHERE episode_id = ?"",
++            'i',
++            [$episode_id]
++        );
++
++        if ($results->numRows() === 0) {
++            return null;
++        }
++
++        $results->setRow(0);
++        return new Episode(
++            episode_id: (int) $results->data['episode_id'],
++            title: $results->data['title'] ?? '',
++            episode_english_description: $results->data['episode_english_description'] ?? '',
++            livestream_id: $results->data['livestream_id'] !== null ? (int) $results->data['livestream_id'] : null,
++            created_at: $results->data['created_at']
++        );
++    }
++
++    public function update(int $episode_id, string $title, string $desc, ?int $livestreamId = null): bool
++    {
++        $rowsAffected = $this->db->executeSQL(
++            ""UPDATE episodes SET title = ?, episode_english_description = ?, livestream_id = ? WHERE episode_id = ?"",
++            'ssii',
++            [$title, $desc, $livestreamId, $episode_id]
++        );
++        return $rowsAffected > 0;
++    }
++
+     public function insert(string $title, string $desc, ?int $livestreamId = null): int
+     {
+         return $this->db->insertFromRecord(
+--- classes/Database/LivestreamFactory.php (modified, +4 -3)
+@@ -13,14 +13,15 @@ class LivestreamFactory
+      */
+     public static function fromApiItem(array $apiItem, Database $db, string $platform = 'youtube'): \Media\RemoteLivestream
+     {
+-        $ls = new \Media\RemoteLivestream($db);
++        $ls = new \Media\RemoteLivestream(di_dbase: $db);
++        $ls->setPlatform(platform: $platform);
+ 
+         if ($platform === 'youtube') {
+             $ls->setExternalId($apiItem['id']['videoId']);
+             $ls->setTitle($apiItem['snippet']['title'] ?? '');
+             $ls->setDescription($apiItem['snippet']['description'] ?? '');
+-            $ls->setThumbnailUrl($apiItem['snippet']['thumbnails']['high']['url'] ?? '');
+-            $ls->setDuration($apiItem['contentDetails']['duration'] ?? null); //
++            $ls->setThumbnailUrl($apiItem['snippet']['thumbnails']['medium']['url'] ?? '');
++            // $ls->setDuration($apiItem['contentDetails']['duration'] ?? null); // must get YT duration separately via YouTube API
+             $ls->setPublishedAt(date('Y-m-d H:i:s', strtotime($apiItem['snippet']['publishedAt'])));
+         } elseif ($platform === 'twitch') {
+             $ls->setExternalId($apiItem['id']); // this will eventually be set as external_id
+--- classes/Database/LivestreamsRepository.php (modified, +54 -4)
+@@ -17,7 +17,7 @@ public function findAll(): array
+     {
+         $results = $this->db->fetchResults(
+             <<<SQL
+-SELECT livestream_id, external_id, platform, title, description, duration, thumbnail, published_at, status, created_at
++SELECT livestream_id, external_id, platform, title, description, duration, thumbnail_url, published_at, status, created_at
+ FROM livestreams
+ ORDER BY published_at DESC, livestream_id DESC
+ SQL
+@@ -32,7 +32,7 @@ public function findAll(): array
+                 platform: $resu",Inconsistent
+3255477552,[BOT] refactor(Game): extract entity handlers,"## Summary
+- refactor giant Game class by extracting movement and animation helpers
+- document the new helper classes
+
+## Testing
+- `javac $(git ls-files '2006Scape Client/src/main/java/*.java')`
+
+
+------
+https://chatgpt.com/codex/tasks/task_e_68802b2f9014832b9fc18763963349f7","Changed files (7): 2006Scape Client/src/main/java/core/EntityAnimationHandler.java, 2006Scape Client/src/main/java/core/EntityMovementHandler.java, 2006Scape Client/src/main/java/core/Game.java, docs/Client/classes/EntityAnimationHandler.md, docs/Client/classes/EntityMovementHandler.md, docs/Client/classes/Game.md, docs/Client/index.md
+--- 2006Scape Client/src/main/java/core/EntityAnimationHandler.java (added, +130 -0)
+@@ -0,0 +1,130 @@
++package core;
++
++import game.Entity;
++import game.NPC;
++import game.Player;
++import game.Animation;
++import game.SpotAnim;
++
++/**
++ * Handles entity facing and animation logic extracted from {@link Game}.
++ */
++final class EntityAnimationHandler {
++    private final Game game;
++
++    EntityAnimationHandler(Game game) {
++        this.game = game;
++    }
++
++    void updateEntityFacing(Entity entity) {
++        if (entity.turnSpeed == 0) {
++            return;
++        }
++        if (entity.interactingEntity != -1 && entity.interactingEntity < 32768) {
++            NPC npc = game.npcArray[entity.interactingEntity];
++            if (npc != null) {
++                int i1 = entity.x - npc.x;
++                int k1 = entity.y - npc.y;
++                if (i1 != 0 || k1 != 0) {
++                    entity.turnDirection = (int) (Math.atan2(i1, k1) * 325.94900000000001D) & 0x7ff;
++                }
++            }
++        }
++        if (entity.interactingEntity >= 32768) {
++            int j = entity.interactingEntity - 32768;
++            if (j == game.localPlayerIndex) {
++                j = game.myPlayerIndex;
++            }
++            Player player = game.playerArray[j];
++            if (player != null) {
++                int l1 = entity.x - player.x;
++                int i2 = entity.y - player.y;
++                if (l1 != 0 || i2 != 0) {
++                    entity.turnDirection = (int) (Math.atan2(l1, i2) * 325.94900000000001D) & 0x7ff;
++                }
+
+--- 2006Scape Client/src/main/java/core/EntityMovementHandler.java (added, +210 -0)
+@@ -0,0 +1,210 @@
++package core;
++
++import game.Entity;
++import game.NPC;
++import game.Player;
++import game.Animation;
++import game.SpotAnim;
++
++/**
++ * Updates entity movement logic extracted from {@link Game}.
++ */
++final class EntityMovementHandler {
++    private final Game game;
++
++    EntityMovementHandler(Game game) {
++        this.game = game;
++    }
++
++    void updateEntityMovement(Entity entity) {
++        if (entity.x < 128 || entity.y < 128 || entity.x >= 13184 || entity.y >= 13184) {
++            entity.anim = -1;
++            entity.spotAnimId = -1;
++            entity.forceMoveStartCycle = 0;
++            entity.forceMoveEndCycle = 0;
++            entity.x = entity.smallX[0] * 128 + entity.size * 64;
++            entity.y = entity.smallY[0] * 128 + entity.size * 64;
++            entity.clearMovement();
++        }
++        if (entity == game.myPlayer && (entity.x < 1536 || entity.y < 1536 || entity.x >= 11776 || entity.y >= 11776)) {
++            entity.anim = -1;
++            entity.spotAnimId = -1;
++            entity.forceMoveStartCycle = 0;
++            entity.forceMoveEndCycle = 0;
++            entity.x = entity.smallX[0] * 128 + entity.size * 64;
++            entity.y = entity.smallY[0] * 128 + entity.size * 64;
++            entity.clearMovement();
++        }
++        if (entity.forceMoveStartCycle > game.loopCycle) {
++            updateForcedMovement(entity);
++        } else if (entity.forceMoveEndCycle >= game.loopCycle) {
++            updateInterpolatedM
+--- 2006Scape Client/src/main/java/core/Game.java (modified, +12 -310)
+@@ -66,6 +66,8 @@
+ import core.MinimapRenderer;
+ import core.GroundItemSpawner;
+ import core.MenuManager;
++import core.EntityAnimationHandler;
++import core.EntityMovementHandler;
+ import render.Background;
+ import core.CameraManager;
+ import render.BoundaryObject;
+@@ -6309,316 +6311,12 @@ public void animateNpcs() {
+ 		for (int j = 0; j < npcCount; j++) {
+ 			int k = npcIndices[j];
+ 			NPC npc = npcArray[k];
+-			if (npc != null) {
+-                                updateEntityMovement(npc);
+-			}
+-		}
+-	}
+-
+-       public void updateEntityMovement(Entity entity) {
+-		if (entity.x < 128 || entity.y < 128 || entity.x >= 13184 || entity.y >= 13184) {
+-			entity.anim = -1;
+-                       entity.spotAnimId = -1;
+-			entity.forceMoveStartCycle = 0;
+-			entity.forceMoveEndCycle = 0;
+-			entity.x = entity.smallX[0] * 128 + entity.size * 64;
+-			entity.y = entity.smallY[0] * 128 + entity.size * 64;
+-                       entity.clearMovement();
+-		}
+-		if (entity == myPlayer && (entity.x < 1536 || entity.y < 1536 || entity.x >= 11776 || entity.y >= 11776)) {
+-			entity.anim = -1;
+-                       entity.spotAnimId = -1;
+-			entity.forceMoveStartCycle = 0;
+-			entity.forceMoveEndCycle = 0;
+-			entity.x = entity.smallX[0] * 128 + entity.size * 64;
+-			entity.y = entity.smallY[0] * 128 + entity.size * 64;
+-                       entity.clearMovement();
+-		}
+-               if (entity.forceMoveStartCycle > loopCycle) {
+-                       
+--- docs/Client/classes/EntityAnimationHandler.md (added, +13 -0)
+@@ -0,0 +1,13 @@
++# EntityAnimationHandler
++
++Defined in [`2006Scape Client/src/main/java/core/EntityAnimationHandler.java`](../../2006Scape%20Client/src/main/java/core/EntityAnimationHandler.java).
++
++Handles entity facing and animation logic extracted from [`Game`](Game.md).
++
++```java
++final class EntityAnimationHandler {
++    EntityAnimationHandler(Game game)
++    void updateEntityFacing(Entity entity)
++    void updateEntityAnimation(Entity entity)
++}
++```
+--- docs/Client/classes/EntityMovementHandler.md (added, +15 -0)
+@@ -0,0 +1,15 @@
++# EntityMovementHandler
++
++Defined in [`2006Scape Client/src/main/java/core/EntityMovementHandler.java`](../../2006Scape%20Client/src/main/java/core/EntityMovementHandler.java).
++
++Updates entity movement logic extracted from [`Game`](Game.md).
++
++```java
++final class EntityMovementHandler {
++    EntityM",Consistent
+3230363504,Move puntos data to frontend,"## Summary
+- bring in-memory list of puntos limpios into the React app
+- create `PuntosContext` for managing points client-side
+- update `App` to wrap routes with the new provider
+- refactor `MapaPuntos` and `RegisterRecyclePage` to use the context
+
+## Testing
+- `npm install --legacy-peer-deps`
+- `npm test --silent`
+
+------
+https://chatgpt.com/codex/tasks/task_e_68759e94a3bc832ba6c26bd782bd4bde","Changed files (4): frontend/src/App.js, frontend/src/PuntosContext.js, frontend/src/presentation/pages/MapaPuntos.jsx, frontend/src/presentation/pages/RegisterRecyclePage.jsx
+--- frontend/src/App.js (modified, +5 -2)
+@@ -16,15 +16,17 @@ import ProtectedRoute from './ProtectedRoute';
+ import { AuthProvider } from './AuthContext';
+ import { LanguageProvider } from './LanguageContext';
+ import { ThemeProvider } from './ThemeContext';
++import { PuntosProvider } from './PuntosContext';
+ import ThemeToggle from './presentation/components/ThemeToggle';
+ 
+ function App() {
+   return (
+     <AuthProvider>
+       <LanguageProvider>
+         <ThemeProvider>
+-          <Router basename={process.env.PUBLIC_URL}>
+-          <ThemeToggle />
++          <PuntosProvider>
++            <Router basename={process.env.PUBLIC_URL}>
++            <ThemeToggle />
+           <Routes>
+           <Route path=""/"" element={<Bienvenida />} />
+           <Route path=""/login"" element={<LoginPage />} />
+@@ -91,6 +93,7 @@ function App() {
+             <Route path=""/contacto"" element={<ContactPage />} />
+           </Routes>
+         </Router>
++        </PuntosProvider>
+         </ThemeProvider>
+       </LanguageProvider>
+     </AuthProvider>
+--- frontend/src/PuntosContext.js (added, +157 -0)
+@@ -0,0 +1,157 @@
++import React, { createContext, useContext, useState } from 'react';
++
++const initialPuntos = [
++  {
++    id: 1,
++    nombre: 'Biblioteca Central',
++    material: 'Papel y Cartón',
++    estado: 'Disponible',
++    posicion: [-0.952, -80.744],
++  },
++  {
++    id: 2,
++    nombre: 'Facultad de Ingeniería',
++    material: 'Plásticos',
++    estado: '75% Lleno',
++    posicion: [-0.9535, -80.745],
++  },
++  {
++    id: 3,
++    nombre: 'Cafetería Principal',
++    material: 'Vidrio',
++    estado: 'Disponible',
++    posicion: [-0.9515, -80.746],
++  },
++  {
++    id: 4,
++    nombre: 'Centro de Estudiantes',
++    material: 'Metales',
++    estado: 'Disponible',
++    posicion: [-0.9528, -80.7445],
++  },
++  {
++    id: 5,
++    nombre: 'Parqueo Principal',
++    material: 'Plásticos',
++    estado: 'Disponible',
++    posicion: [-0.953, -80.744],
++  },
++  {
++    id: 6,
++    nombre: 'Laboratorios de Química',
++    material: 'Vidrio',
++    estado: '75% Lleno',
++    posicion: [-0.9518, -80.7437],
++  },
++  {
++    id: 7,
++    nombre: 'Auditorio Uleam',
++    material: 'Papel y Cartón',
++    estado: 'Disponible',
++    posicion: [-0.9532, -80.7461],
++  },
++  {
++    id: 8,
++    nombre: 'Entrada Uleam',
++    material: 'Metales',
++    estado: 'Disponible',
++    posicion: [-0.9521, -80.7435],
++  },
++  {
++    id: 9,
++    nombre: 'Paraninfo Universitario',
++    material: 'Papel y Cartón',
++    estado: 'Disponible',
++    posicion: [-0.9527, -80.7438],
++  },
++  {
++    id: 10,
++    nombre: 'Faculta
+--- frontend/src/presentation/pages/MapaPuntos.jsx (modified, +18 -43)
+@@ -8,6 +8,7 @@ import markerIcon2x from ""leaflet/dist/images/marker-icon-2x.png"";
+ import markerIcon from ""leaflet/dist/images/marker-icon.png"";
+ import markerShadow from ""leaflet/dist/images/marker-shadow.png"";
+ import ""../styles/MapaPuntos.css"";
++import { usePuntos } from ""../../PuntosContext"";
+ 
+ delete L.Icon.Default.prototype._getIconUrl;
+ L.Icon.Default.mergeOptions({
+@@ -17,7 +18,7 @@ L.Icon.Default.mergeOptions({
+ });
+ 
+ export default function MapaPuntos() {
+-  const [puntos, setPuntos] = useState([]);
++  const { puntos, addPunto, deletePunto: removePunto, updatePunto } = usePuntos();
+   const [selected, setSelected] = useState("""");
+   const [creating, setCreating] = useState(false);
+   const [showFilters, setShowFilters] = useState(true);
+@@ -34,12 +35,7 @@ export default function MapaPuntos() {
+       ? [latParam, lngParam]
+       : [-0.9526, -80.7454];
+ 
+-  useEffect(() => {
+-    fetch(""/api/puntos"")
+-      .then(res => res.json())
+-      .then(data => setPuntos(data))
+-      .catch(() => setPuntos([]));
+-  }, []);
++  // puntos se cargan desde el contexto
+ 
+   const [newPoint, setNewPoint] = useState(null);
+   const [manualPoint, setManualPoint] = useState({
+@@ -87,7 +83,7 @@ export default function MapaPuntos() {
+     setManualPoint(prev => ({ ...prev, [name]: value }));
+   };
+ 
+-  const submitManualPoint = async e => {
++  const submitManualPoint = e => {
+     e.preventDefault();
+     if (
+       !manualPoint.nombre ||
+@@ -96,59 +92,38 @@ export default function
+--- frontend/src/presentation/pages/RegisterRecyclePage.jsx (modified, +3 -9)
+@@ -1,7 +1,8 @@
+-import React, { useState, useEffect } from ""react"";
++import React, { useState } from ""react"";
+ import { useNavigate } from ""react-router-dom"";
+ import styles from ""../styles/RegisterRecyclePage.module.css"";
+ import ConfirmModal from ""./ConfirmModal"";
++import { usePuntos } from ""../../PuntosContext"";
+ 
+ const pointsPerMaterial = {
+   ""Papel y Cartón"": 5,
+@@ -11,7 +12,7 @@ const pointsPerMaterial = {
+ };
+ 
+ export default function RegisterRecyclePage() {
+-  const [puntos, setPuntos] = useState([]);
++  const { puntos } = usePuntos();
+   const [selectedPoint, setSelectedPoint] = useState(null);
+   const [selectedCategory, setSelectedCategory] = useState("""");
+   const [selectedMaterials, setSelectedMaterials] = useState({
+@@ -23,13 +24,6 @@ export default function RegisterRecyclePage() {
+   const [showModal, setShowModal] = useState(false);
+   const navigate = useNavigate();
+ 
+-  useEffect(() => {
+-    fetch('/api/puntos')
+-      .then(res => res.json())
+-      .then(data => setPuntos(data))
+-      .catch(() => setPuntos([]));
+-  }, []);
+-
+   const materialOptions = [""0.5 kg"", ""1 kg"", ""2+ kg""];
+ 
+   const selectedPointData = selectedPoint ? puntos.find(p => p.id === selectedPoint) : null;",Out of scope
+3211275635,refactor: move ApiResult to application services,"## Summary
+- return `ApiResult<T>` directly from application services
+- simplify API controllers by delegating business codes to services
+
+## Testing
+- `dotnet format --verify-no-changes --verbosity diagnostic`
+- `dotnet build -c Release`
+- `dotnet test --no-build -c Release`
+
+
+------
+https://chatgpt.com/codex/tasks/task_e_686cbd4982848323b0c7698afb92f0a5","Changed files (12): TonPrediction.Api/Controllers/BetController.cs, TonPrediction.Api/Controllers/ClaimController.cs, TonPrediction.Api/Controllers/PredictionsController.cs, TonPrediction.Api/Controllers/RoundController.cs, TonPrediction.Application/Services/BetService.cs, TonPrediction.Application/Services/ClaimService.cs, TonPrediction.Application/Services/Interface/IBetService.cs, TonPrediction.Application/Services/Interface/IClaimService.cs, TonPrediction.Application/Services/Interface/IPredictionService.cs, TonPrediction.Application/Services/Interface/IRoundService.cs, TonPrediction.Application/Services/PredictionService.cs, TonPrediction.Application/Services/RoundService.cs
+--- TonPrediction.Api/Controllers/BetController.cs (modified, +1 -4)
+@@ -20,9 +20,6 @@ public class BetController(IBetService betService) : ControllerBase
+     [HttpPost(""report"")]
+     public async Task<ApiResult<bool>> ReportAsync([FromBody] TxHashInput input)
+     {
+-        var ok = await _betService.ReportAsync(input.TxHash);
+-        var api = new ApiResult<bool>();
+-        api.SetRsult(ok ? ApiResultCode.Success : ApiResultCode.ErrorParams, ok);
+-        return api;
++        return await _betService.ReportAsync(input.TxHash);
+     }
+ }
+--- TonPrediction.Api/Controllers/ClaimController.cs (modified, +1 -4)
+@@ -21,9 +21,6 @@ public class ClaimController(IClaimService claimService) : ControllerBase
+     [HttpPost]
+     public async Task<ApiResult<ClaimOutput?>> ClaimAsync([FromBody] ClaimInput input)
+     {
+-        var output = await _claimService.ClaimAsync(input);
+-        var api = new ApiResult<ClaimOutput?>();
+-        api.SetRsult(output != null ? ApiResultCode.Success : ApiResultCode.ErrorParams, output);
+-        return api;
++        return await _claimService.ClaimAsync(input);
+     }
+ }
+--- TonPrediction.Api/Controllers/PredictionsController.cs (modified, +2 -8)
+@@ -24,10 +24,7 @@ public async Task<ApiResult<List<BetRecordOutput>>> GetRoundAsync(
+         [FromQuery] int page = 1,
+         [FromQuery] int pageSize = 10)
+     {
+-        var list = await _predictionService.GetRecordsAsync(address, status, page, pageSize);
+-        var api = new ApiResult<List<BetRecordOutput>>();
+-        api.SetRsult(ApiResultCode.Success, list);
+-        return api;
++        return await _predictionService.GetRecordsAsync(address, status, page, pageSize);
+     }
+ 
+     /// <summary>
+@@ -36,9 +33,6 @@ public async Task<ApiResult<List<BetRecordOutput>>> GetRoundAsync(
+     [HttpGet(""pnl"")]
+     public async Task<ApiResult<PnlOutput>> GetPnlAsync([FromQuery] string address)
+     {
+-        var output = await _predictionService.GetPnlAsync(address);
+-        var api = new ApiResult<PnlOutput>();
+-        api.SetRsult(ApiResultCode.Success, output);
+-        return api;
++        return await _predictionService.GetPnlAsync(address);
+     }
+ }
+--- TonPrediction.Api/Controllers/RoundController.cs (modified, +2 -8)
+@@ -22,10 +22,7 @@ public async Task<ApiResult<List<RoundHistoryOutput>>> GetHistoryAsync(
+         [FromQuery] string symbol = ""ton"",
+         [FromQuery] int limit = 3)
+     {
+-        var result = await _roundService.GetHistoryAsync(symbol, limit);
+-        var api = new ApiResult<List<RoundHistoryOutput>>();
+-        api.SetRsult(ApiResultCode.Success, result);
+-        return api;
++        return await _roundService.GetHistoryAsync(symbol, limit);
+     }
+ 
+     /// <summary>
+@@ -35,9 +32,6 @@ public async Task<ApiResult<List<RoundHistoryOutput>>> GetHistoryAsync(
+     public async Task<ApiResult<List<UpcomingRoundOutput>>> GetUpcomingAsync(
+         [FromQuery] string symbol = ""ton"")
+     {
+-        var list = await _roundService.GetUpcomingAsync(symbol);
+-        var api = new ApiResult<List<UpcomingRoundOutput>>();
+-        api.SetRsult(ApiResultCode.Success, list);
+-        return api;
++        return await _roundService.GetUpcomingAsync(symbol);
+     }
+ }
+--- TonPrediction.Application/Services/BetService.cs (modified, +28 -7)
+@@ -1,6 +1,7 @@
+ using System.Net.Http.Json;
+ using System.Text.RegularExpressions;
+ using Microsoft.Extensions.Configuration;
++using QYQ.Base.Common.ApiResult;
+ using TonPrediction.Application.Database.Entities;
+ using TonPrediction.Application.Database.Repository;
+ using TonPrediction.Application.Enums;
+@@ -28,20 +29,39 @@ public class BetService(
+     /// </summary>
+     /// <param name=""txHash""></param>
+     /// <returns></returns>
+-    public async Task<bool> ReportAsync(string txHash)
++    public async Task<ApiResult<bool>> ReportAsync(string txHash)
+     {
++        var api = new ApiResult<bool>();
+         var detail = await _http.GetFromJsonAsync<TonTxDetail>($""/v2/blockchain/transactions/{txHash}"");
+-        if (detail == null) return false;
++        if (detail == null)
++        {
++            api.SetRsult(ApiResultCode.ErrorParams, false);
++            return api;
++        }
+         if (!string.Equals(detail.In_Message?.Destination, _wallet, StringComparison.OrdinalIgnoreCase))
+-            return false;
++        {
++            api.SetRsult(ApiResultCode.ErrorParams, false);
++            return api;
++        }
+         var match = CommentRegex.Match(detail.In_Message?.Comment ?? string.Empty);
+-        if (!match.Success) return false;
++        if (!match.Success)
++        {
++            api.SetRsult(ApiResultCode.ErrorParams, false);
++            return api;
++        }
+         var symbol = match.Groups[1].Value.ToLowerInvariant();
+         var side = match.Groups
+--- TonPrediction.Application/Services/ClaimService.cs (modified, +11 -3)
+@@ -3,6 +3,7 @@
+ using TonPrediction.Application.Input;
+ using TonPrediction.Application.Output;
+ using TonPrediction.Application.Services.Interface;
++using QYQ.Base.Common.ApiResult;
+ 
+ namespace TonPrediction.Application.Services;
+ 
+@@ -19,11 +20,15 @@ public class ClaimService(
+     private readonly IWalletService _walletService = walletService;
+ 
+     /// <inheritdoc />
+-    public async Task<ClaimOutput?> ClaimAsync(ClaimInput inpu",Consistent
+3146676536,refactor: move core Lua files,,"Changed files (13): !KRT/!KRT.toc, !KRT/modules/Changes.lua, !KRT/modules/Config.lua, !KRT/modules/Debugger.lua, !KRT/modules/Logger.lua, !KRT/modules/Loot.lua, !KRT/modules/Master.lua, !KRT/modules/Minimap.lua, !KRT/modules/Raid.lua, !KRT/modules/Reserves.lua, !KRT/modules/Rolls.lua, !KRT/modules/Spammer.lua, !KRT/modules/Warnings.lua
+--- !KRT/!KRT.toc (modified, +12 -12)
+@@ -26,18 +26,18 @@ Templates.xml
+ 
+ # Utilities & Core Files:
+ modules\Utils.lua
+-core\Debugger.lua
+-core\Raid.lua
+-core\Minimap.lua
+-core\Rolls.lua
+-core\Loot.lua
+-core\Master.lua
+-core\Reserves.lua
+-core\Config.lua
+-core\Warnings.lua
+-core\Changes.lua
+-core\Spammer.lua
+-core\Logger.lua
++modules\Debugger.lua
++modules\Raid.lua
++modules\Minimap.lua
++modules\Rolls.lua
++modules\Loot.lua
++modules\Master.lua
++modules\Reserves.lua
++modules\Config.lua
++modules\Warnings.lua
++modules\Changes.lua
++modules\Spammer.lua
++modules\Logger.lua
+ KRT.lua
+ KRT.xml
+ 
+--- !KRT/modules/Changes.lua (renamed, +0 -0)
+
+--- !KRT/modules/Config.lua (renamed, +0 -0)
+
+--- !KRT/modules/Debugger.lua (renamed, +0 -0)
+
+--- !KRT/modules/Logger.lua (renamed, +0 -0)
+
+--- !KRT/modules/Loot.lua (renamed, +0 -0)
+
+--- !KRT/modules/Master.lua (renamed, +0 -0)
+
+--- !KRT/modules/Minimap.lua (renamed, +0 -0)
+
+--- !KRT/modules/Raid.lua (renamed, +0 -0)
+
+--- !KRT/modules/Reserves.lua (renamed, +0 -0)
+
+--- !KRT/modules/Rolls.lua (renamed, +0 -0)
+
+--- !KRT/modules/Spammer.lua (renamed, +0 -0)
+
+--- !KRT/modules/Warnings.lua (renamed, +0 -0)
+",Out of scope
+3275715802,Move EDIFACT processing into services,"## Summary
+- introduce `InputResolver` and `EdifactConversionService` for reusable logic
+- refactor node to use these services
+- update integration test to exercise new service API
+
+## Testing
+- `yarn test`
+
+------
+https://chatgpt.com/codex/tasks/task_b_6889aa8b2fac83338b275a5a6b758bf0","Changed files (7): .vscode/settings.json, nodes/EdifactToJson/EdifactConversionService.ts, nodes/EdifactToJson/EdifactToJson.node.ts, nodes/EdifactToJson/InputResolver.ts, nodes/__tests__/EdifactConversionService.spec.ts, nodes/__tests__/EdifactToJson.node.integration.spec.ts, nodes/__tests__/InputResolver.spec.ts
+--- .vscode/settings.json (added, +5 -0)
+@@ -0,0 +1,5 @@
++{
++    ""jest.runMode"": {
++        ""type"": ""on-demand""
++    }
++}
+\ No newline at end of file
+--- nodes/EdifactToJson/EdifactConversionService.ts (added, +8 -0)
+@@ -0,0 +1,8 @@
++import { EdifactParser } from './parser';
++
++export class EdifactConversionService {
++    parse(edifact: string) {
++        const parser = new EdifactParser(edifact, {});
++        return parser.parse();
++    }
++}
+--- nodes/EdifactToJson/EdifactToJson.node.ts (modified, +28 -51)
+@@ -8,7 +8,8 @@ import {
+ 	NodeOperationError
+ } from 'n8n-workflow';
+ 
+-import { EdifactParser } from './parser';
++import { InputResolver } from './InputResolver';
++import { EdifactConversionService } from './EdifactConversionService';
+ 
+ const edifactToJsonProperties: INodeProperties[] = [
+ 	{
+@@ -85,58 +86,34 @@ export class EdifactToJson implements INodeType {
+ 	 * @param this IExecuteFunctions context provided by n8n.
+ 	 * @returns A promise that resolves to an array of INodeExecutionData arrays.
+ 	 */
+-	async execute(this: IExecuteFunctions): Promise<INodeExecutionData[][]> {
+-		const items = this.getInputData();
+-		const returnData: INodeExecutionData[] = [];
++        async execute(this: IExecuteFunctions): Promise<INodeExecutionData[][]> {
++                const items = this.getInputData();
++                const returnData: INodeExecutionData[] = [];
++                const resolver = new InputResolver(this);
++                const converter = new EdifactConversionService();
+ 
+-		for (let i = 0; i < items.length; i++) {
+-			const mainInputType = this.getNodeParameter('mainInputType', i) as string;
+-			let edifactString: string;
++                for (let i = 0; i < items.length; i++) {
++                        const edifactString = await resolver.getEdifactString(i);
+ 
+-			// Determine input type and get the EDIFACT string
+-			if (mainInputType === 'string') {
+-				edifactString = this.getNodeParameter('edifactInput', i) as string;
+-			} else { // mainInputType === 'bi
+--- nodes/EdifactToJson/InputResolver.ts (added, +22 -0)
+@@ -0,0 +1,22 @@
++import { IExecuteFunctions, NodeOperationError } from 'n8n-workflow';
++
++export class InputResolver {
++    constructor(private ctx: IExecuteFunctions) {}
++
++    async getEdifactString(index: number): Promise<string> {
++        const inputType = this.ctx.getNodeParameter('mainInputType', index) as string;
++        if (inputType === 'string') {
++            return this.ctx.getNodeParameter('edifactInput', index) as string;
++        }
++
++        const prop = this.ctx.getNodeParameter('binaryPropertyName', index) as string;
++        const item = this.ctx.getInputData()[index];
++
++        if (!item.binary?.[prop]) {
++            throw new NodeOperationError(this.ctx.getNode(), `No binary data found for property ""${prop}"" on item ${index}.`, { itemIndex: index });
++        }
++
++        const buffer = await this.ctx.helpers.getBinaryDataBuffer(index, prop);
++        return buffer.toString('utf8');
++    }
++}
+--- nodes/__tests__/EdifactConversionService.spec.ts (added, +19 -0)
+@@ -0,0 +1,19 @@
++import { EdifactConversionService } from '../EdifactToJson/EdifactConversionService';
++
++describe('EdifactConversionService', () => {
++  it('parses a simple EDIFACT message', () => {
++    const sampleEdifact = `UNA:+.? '
++UNB+UNOC:3+1234567891234:14+4321987654321:14+250725:1503+38190'
++UNH+3819000001+DESADV:D:01B:UN:EAN007'
++BGM+351+DES587441+9'
++DTM+137:20020401:102'
++UNT+7+3819000001'
++UNZ+1+38190'`;
++
++    const service = new EdifactConversionService();
++    const result = service.parse(sampleEdifact);
++
++    expect(result.sender.id).toBe('1234567891234');
++    expect(result.receiver.id).toBe('4321987654321');
++  });
++});
+--- nodes/__tests__/EdifactToJson.node.integration.spec.ts (renamed, +3 -3)
+@@ -1,5 +1,5 @@
+ 
+-import { EdifactParser } from ""../EdifactToJson/parser"";
++import { EdifactConversionService } from ""../EdifactToJson/EdifactConversionService"";
+ 
+ 
+ describe('Edifact parsing', () => {
+@@ -30,8 +30,8 @@ QTY+12:20'
+ UNT+21+3819000001'
+ UNZ+1+38190'`;
+ 
+-    const parser = new EdifactParser(sampleEdifact);
+-    var result = parser.parse();
++    const service = new EdifactConversionService();
++    const result = service.parse(sampleEdifact);
+ 
+     expect(result.sender.id).toEqual('1234567891234');
+     expect(result.receiver.id).toEqual('4321987654321');
+--- nodes/__tests__/InputResolver.spec.ts (added, +63 -0)
+@@ -0,0 +1,63 @@
++import { InputResolver } from '../EdifactToJson/InputResolver';
++import { NodeOperationError } from 'n8n-workflow';
++import type { IExecuteFunctions, INodeExecutionData } from 'n8n-workflow';
++
++describe('InputResolver', () => {
++  it('returns the string parameter when mainInputType is string', async () => {
++    const ctx = {
++      getNodeParameter: jest.fn()
++        .mockImplementation((name: string) => {
++          if (name === 'mainInputType') return 'string';
++          if (name === 'edifactInput') return 'EDIFACT_STRING';
++          return undefined;
++        }),
++      getInputData: jest.fn(),
++      helpers: { getBinaryDataBuffer: jest.fn() },
++      getNode: jest.fn(),
++    } as unknown as IExecuteFunctions;
++
++    const resolver = new InputResolver(ctx);
++    await expect(resolver.getEdifactString(0)).resolves.toBe('EDIFACT_STRING');
++  });
++
++  it('reads binary data when mainInputType is binary', async () => {
++    const buffer = Buffer.from('BINARY_EDIFACT');
++    const item = {
++      json: {},
++      binary: { data: { data: '', mimeType: 'text/plain' } },
++    } as INodeExecutionData;
++
++    const ctx = {
++      getNodeParameter: jest.fn()
++        .mockImplementation((name: string) => {
++       ",Consistent
+3165628544,[agent] feat(utils): extract token analysis helpers,"## Summary
+- refactor diagnostics to delegate analysis utilities
+- add tokenAnalysis module for shared helper functions
+- test tokenAnalysis functionality
+
+## Testing
+- `npm run lint`
+- `npm test -- --coverage`
+
+
+------
+https://chatgpt.com/codex/tasks/task_e_685778bd34a48331b5b61c6f968f4c11","Changed files (3): src/utils/diagnostics.js, src/utils/tokenAnalysis.js, tests/tokenAnalysis.test.js
+--- src/utils/diagnostics.js (modified, +3 -39)
+@@ -13,6 +13,7 @@ import { performance } from 'perf_hooks';
+ import { createInterface } from 'readline';
+ import { tokenize } from '../index.js';
+ import { LexerEngine } from '../lexer/LexerEngine.js';
++import { analyseTokens, unicodeBad, maxDepth, lineMap } from './tokenAnalysis.js';
+ 
+ /* ── ANSI helper ─────────────────────────────────────────────────── */
+ const clr = (c, s) =>
+@@ -87,43 +88,6 @@ const fmtTok = t => {
+ };
+ const bar = (v, max) => '#'.repeat(Math.round(v / max * 20));
+ 
+-function analyse(tokens) {
+-  const stats = new Map(), problems = [], stack = [];
+-  const pushProb = (tok, msg) =>
+-    problems.push({ line: tok.start.line, col: tok.start.column + 1, val: tok.value, msg });
+-
+-  for (const t of tokens) {
+-    stats.set(t.type, (stats.get(t.type) || 0) + 1);
+-    if (t.type === 'ERROR_TOKEN' || t.type.startsWith('INVALID')) pushProb(t, 'lexer error token');
+-    if (t.type === 'IDENTIFIER' && opLike.test(t.value))          pushProb(t, 'identifier looks like operator');
+-
+-    if (t.type === 'PUNCTUATION') {
+-      if ('{(['.includes(t.value)) stack.push(t.value);
+-      if ('}])'.includes(t.value)) {
+-        const o = stack.pop();
+-        if (!o || '({['.indexOf(o) !== ')}]'.indexOf(t.value)) pushProb(t, 'unbalanced bracket');
+-      }
+-    }
+-  }
+-  if (stack.length) pushProb(tokens[tokens.length - 1], 'unclosed bracket');
+-  return { stats, problems };
+-}
+-const unicodeBad = toks =>
+-  toks.filter(t => t.type === 'IDENTIFIER' && /[\uD800-\uDFFF]/.tes
+--- src/utils/tokenAnalysis.js (added, +46 -0)
+@@ -0,0 +1,46 @@
++export const opLike = /^(\|>|==?=?|!==?|<=?|>=?|[-+*/%]=?)$/;
++
++export function analyseTokens(tokens) {
++  const stats = new Map();
++  const problems = [];
++  const stack = [];
++  const pushProb = (tok, msg) => {
++    problems.push({ line: tok.start.line, col: tok.start.column + 1, val: tok.value, msg });
++  };
++
++  for (const t of tokens) {
++    stats.set(t.type, (stats.get(t.type) || 0) + 1);
++    if (t.type === 'ERROR_TOKEN' || t.type.startsWith('INVALID')) pushProb(t, 'lexer error token');
++    if (t.type === 'IDENTIFIER' && opLike.test(t.value)) pushProb(t, 'identifier looks like operator');
++
++    if (t.type === 'PUNCTUATION') {
++      if ('{(['.includes(t.value)) stack.push(t.value);
++      if ('}])'.includes(t.value)) {
++        const o = stack.pop();
++        if (!o || '({['.indexOf(o) !== ')}]'.indexOf(t.value)) pushProb(t, 'unbalanced bracket');
++      }
++    }
++  }
++  if (stack.length) pushProb(tokens[tokens.length - 1], 'unclosed bracket');
++  return { stats, problems };
++}
++
++export function unicodeBad(tokens) {
++  return tokens.filter(t => t.type === 'IDENTIFIER' && /[\uD800-\uDFFF]/.test(t.value));
++}
++
++export function maxDepth(tokens) {
++  let d = 0, max = 0;
++  for (const t of tokens) {
++    if ('([{'.includes(t.value)) d++;
++    if (')]}'.includes(t.value)) d--;
++    max = Math.max(max, d);
++  }
++  return max;
++}
++
++export function lineMap(tokens) {
++  const m = new Map();
++  tokens.forEach(t => m.set(t.start.line, [...(m.get(t.start.lin
+--- tests/tokenAnalysis.test.js (added, +26 -0)
+@@ -0,0 +1,26 @@
++import { tokenize } from '../src/index.js';
++import { analyseTokens, unicodeBad, maxDepth, lineMap } from '../src/utils/tokenAnalysis.js';
++
++test('analyseTokens computes statistics and finds no problems for valid code', () => {
++  const tokens = tokenize('let x=1;');
++  const { stats, problems } = analyseTokens(tokens);
++  expect(stats.get('KEYWORD')).toBe(1);
++  expect(problems.length).toBe(0);
++});
++
++test('unicodeBad detects invalid identifier characters', () => {
++  const invalid = [{ type: 'IDENTIFIER', value: '\uD800', start: { line: 1, column: 0 }, end: { line: 1, column: 1 } }];
++  expect(unicodeBad(invalid).length).toBe(1);
++});
++
++test('maxDepth calculates bracket depth', () => {
++  const tokens = tokenize('(1+(2))');
++  expect(maxDepth(tokens)).toBe(2);
++});
++
++test('lineMap groups tokens by line', () => {
++  const tokens = tokenize('let x=1;\nlet y=2;');
++  const map = lineMap(tokens);
++  expect(map.get(1).length).toBeGreaterThan(0);
++  expect(map.get(2).length).toBeGreaterThan(0);
++});",Consistent
+3260131800,Extract and search play title from quotes,"Refactor performance search to extract title from quotes and perform exact match.
+
+---
+
+[Open in Web](https://www.cursor.com/agents?id=bc-2ddebf16-e7ad-4f20-a9c5-415c3a6b793d) • [Open in Cursor](https://cursor.com/background-agent?bcId=bc-2ddebf16-e7ad-4f20-a9c5-415c3a6b793d)","Changed files (1): frontend/antrakt/src/pages/cards/DirectorDetail.tsx
+--- frontend/antrakt/src/pages/cards/DirectorDetail.tsx (modified, +31 -46)
+@@ -31,8 +31,7 @@ import Footer from ""../../components/Footer"";
+ import Navigation from ""../../components/Navigation"";
+ import { ChevronLeftIcon } from ""@chakra-ui/icons"";
+ import { FaTheaterMasks, FaFilm, FaQuoteLeft, FaUserTie, FaBook, FaUser, FaPaintBrush, FaVideo, FaMusic } from ""react-icons/fa"";
+-import { findBestMatch, SIMILARITY_THRESHOLDS } from ""../../utils/stringMatching"";
+-import ""../../utils/stringMatching.test"";
++
+ 
+ // Стилизованные компоненты для иконок
+ const CFaTheaterMasks = chakra(FaTheaterMasks as any);
+@@ -82,28 +81,44 @@ const DirectorDetail: React.FC = () => {
+     const [loading, setLoading] = useState(true);
+     const [error, setError] = useState("""");
+     const [notFoundPerformance, setNotFoundPerformance] = useState<string>("""");
+-    const [suggestedPerformance, setSuggestedPerformance] = useState<Performance | null>(null);
+-    const [suggestionSimilarity, setSuggestionSimilarity] = useState<number>(0);
+     const { isOpen, onOpen, onClose } = useDisclosure();
+ 
+-    // Функция для поиска наиболее подходящего спектакля
+-    const findBestMatchingPerformance = (searchTitle: string): { performance: Performance | null, similarity: number } => {
+-        const { item, similarity } = findBestMatch(searchTitle, performances, (performance) => performance.title);
+-        return { performance: item, similarity };
++    // Функция для извлечения названия из кавычек
++    const extractTitleFromQuotes = (fullTitle: string): string => {
++        // Ищем текст в",Inconsistent
+3265759828,"Refactor: Extract layout, configuration, and performance management into specialized classes","## Problem
+
+The Sambo codebase suffered from several architectural issues that made maintenance and development increasingly difficult:
+
+- **MainWindow.vala** (1,188 lines) was a monolithic class handling UI setup, layout management, tab management, signal handling, and configuration persistence
+- **ModelManager.vala** (1,100 lines) mixed business logic with performance optimization concerns
+- Configuration management was scattered across multiple classes with duplicated patterns
+- Multiple obsolete files (ChatView_old.vala with 1,794 lines) created confusion and maintenance overhead
+
+## Solution
+
+This PR implements a comprehensive refactoring following SOLID principles to improve separation of concerns:
+
+### 1. Layout Management Extraction
+Created `LayoutManager` class (`src/view/layout/LayoutManager.vala`) to handle adaptive UI layout logic:
+
+```vala
+// Before: Complex 150+ line method in MainWindow
+private void update_adaptive_layout() {
+    // 150+ lines of complex layout logic
+}
+
+// After: Simple delegation
+private void update_adaptive_layout() {
+    layout_manager.explorer_visible = explorer_visible;
+    layout_manager.editor_visible = editor_visible; 
+    layout_manager.communication_visible = communication_visible;
+    layout_manager.update_adaptive_layout();
+    layout_manager.schedule_delayed_refresh();
+}
+```
+
+### 2. Configuration Management Centralization  
+Created `WindowStateManager` class (`src/model/configuration/WindowStateManager.vala`) to centralize state persistence:
+
+```vala
+// Before: Scattered configuration code
+var config = controller.get_config_manager();
+config.set_integer(""Window"", ""width"", width);
+config.set_integer(""Window"", ""height"", height);
+config.save();
+
+// After: Centralized management
+window_state_manager.save_window_state(
+    width, height, 
+    explorer_visible, editor_visible, communication_visible
+);
+```
+
+### 3. Performance Optimization Extraction
+Created `PerformanceOptimizer` class (`src/model/performance/PerformanceOptimizer.vala`) to handle llama.cpp optimizations:
+
+```vala
+// Before: Mixed concerns in ModelManager
+private void init_backend() {
+    // Complex optimization logic mixed with model management
+}
+
+// After: Clear delegation
+private void init_backend() {
+    bool success = performance_optimizer.init_optimized_backend();
+    // Model management focuses on models, not optimization details
+}
+```
+
+## Benefits
+
+**Code Quality Improvements:**
+- **Reduced Complexity**: MainWindow's layout method reduced from 150+ lines to 15 lines
+- **Single Responsibility**: Each class now has one clear purpose
+- **Eliminated Duplication**: Removed 3,509 lines of duplicate/obsolete code
+- **Improved Testability**: Components can be tested in isolation
+
+**Developer Experience:**
+- **Easier Navigation**: Specific functionality is easier to locate
+- **Better Maintainability**: Changes are isolated to relevant classes
+- **Clearer Intent**: Class names clearly indicate their purpose
+- **Reduced Cognitive Load**: Smaller,",,Inconsistent
+3174851401,feat: extract production-tested improvements from worktree repo,"## Summary
+
+This PR extracts valuable, production-tested patterns and tools from the `/workspaces/refactor-extract-template` worktree repository that will benefit all projects using this template.
+
+## Key Improvements
+
+### 📋 Enhanced Documentation
+- **Dependency Management Guide** (`docs/claude/environment/03-dependency-management.md`)
+  - Comprehensive approach to organizing Python dependencies into logical groups
+  - Optimizes CI/CD performance by using minimal dependency sets
+  - Clear guidance for optional features (animations, slides, AI, etc.)
+
+- **Enhanced Telemetry Documentation** (`docs/claude/environment/04-telemetry-and-monitoring.md`)
+  - Auto-detection of Honeycomb regions (EU/US) based on API key prefix
+  - Integration with worktree management tools
+  - Clearer troubleshooting guidance
+
+### 🛠️ Production-Tested Worktree Tools
+- **`claude-worktree`** - Sophisticated bash script that automates the repetitive git worktree workflow
+  - Handles branch validation, dependency installation, VS Code integration
+  - Provides `status` command showing all workspaces with Claude process monitoring
+  - Safe removal with uncommitted change detection
+
+- **`claude-clone`** - Companion tool for multi-repository development
+  - Supports multiple repository URL formats
+  - Handles GitHub authentication via `gh` CLI
+  - Automatic dependency installation for Python/Node.js projects
+
+### 📚 Updated References
+- Updated `CLAUDE.md` to reference new documentation and tools
+- Enhanced `scripts/README.md` with worktree management examples
+- Reorganized telemetry documentation location for better structure
+
+## Testing
+
+- All documentation has been extracted verbatim or with minimal generalization from production usage
+- Scripts are production-tested and include comprehensive error handling
+- Tools follow established patterns (conventional commits, clear help text, safety checks)
+
+## Quality
+
+- ✅ Maintains template generalizability (removed project-specific content)
+- ✅ Follows established documentation patterns
+- ✅ Scripts include proper error handling and helpful messages
+- ✅ Integrates well with existing devcontainer setup
+
+🤖 Generated with [Claude Code](https://claude.ai/code)
+
+Co-Authored-By: Claude <noreply@anthropic.com>","Changed files (15): .devcontainer/postCreateCommand/11-setup-claude-shortcuts.sh, .devcontainer/postCreateCommand/11-setup-cleaner-bash-prompt.sh, .devcontainer/postCreateCommand/12-install-tikz-and-image-tools.sh, .github/workflows/ci.yml, CLAUDE.md, Makefile, docs/claude/environment/01-devcontainer-setup.md, docs/claude/environment/03-dependency-management.md, docs/claude/environment/04-telemetry-and-monitoring.md, pyproject.toml, scripts/README.md, scripts/worktree-manager/README.md, scripts/worktree-manager/claude-clone, scripts/worktree-manager/claude-worktree, uv.lock
+--- .devcontainer/postCreateCommand/11-setup-claude-shortcuts.sh (added, +106 -0)
+@@ -0,0 +1,106 @@
++#!/bin/bash
++#
++# 11-setup-claude-shortcuts.sh - Set up claude-worktree and claude-clone commands
++#
++# This script sets up the repository management commands for easy access.
++#
++
++set -e
++
++echo ""Setting up claude-worktree and claude-clone commands...""
++
++# Get the workspace path (should be set by containerEnv)
++WORKSPACE_PATH=""${WORKSPACE_PATH:-/workspaces/$(basename $(pwd))}""
++
++# Add to PATH via bashrc
++cat >> ~/.bashrc << 'EOF'
++
++# Add claude-worktree and claude-clone to PATH
++export PATH=""${WORKSPACE_PATH}/scripts/worktree-manager:$PATH""
++
++# Bash completion for claude-worktree command
++_claude_worktree_complete() {
++    local cur prev opts
++    COMPREPLY=()
++    cur=""${COMP_WORDS[COMP_CWORD]}""
++    prev=""${COMP_WORDS[COMP_CWORD-1]}""
++    
++    # Main commands
++    if [ $COMP_CWORD -eq 1 ]; then
++        opts=""create remove status""
++        COMPREPLY=( $(compgen -W ""${opts}"" -- ${cur}) )
++        return 0
++    fi
++    
++    # Command-specific completions
++    case ""${COMP_WORDS[1]}"" in
++        create)
++            if [ $COMP_CWORD -eq 2 ]; then
++                # Suggest common branch prefixes
++                opts=""feat/ fix/ docs/ refactor/ test/ chore/""
++                COMPREPLY=( $(compgen -W ""${opts}"" -- ${cur}) )
++            fi
++            ;;
++        remove)
++            if [ $COMP_CWORD -eq 2 ]; then
++                # Complete with existing worktree branches
++                if command -v git &> /dev/null; then
++                    # Ge
+--- .devcontainer/postCreateCommand/11-setup-cleaner-bash-prompt.sh (added, +45 -0)
+@@ -0,0 +1,45 @@
++#!/bin/bash
++# ==============================================================================
++# 11-setup-cleaner-bash-prompt.sh
++# ==============================================================================
++# PURPOSE: Configure a cleaner, more readable bash prompt for VS Code terminals
++# 
++# DESCRIPTION:
++#   Replaces the complex default devcontainer prompt with a simpler format that
++#   shows essential information without clutter. The new prompt displays the full
++#   username and current path with clear visual separation.
++#
++# PROMPT FORMAT:
++#   Before: (venv) hostname ➜ /full/path (branch) $
++#   After:  user: /full/path $ 
++#
++# FEATURES:
++#   - Full username (green) for clarity
++#   - Full working directory path (blue) for navigation
++#   - Clean spacing between elements
++#   - No redundant information (venv name, git branch, hostname)
++#
++# NOTE: This runs after the default __bash_prompt function and overrides it
++#       using PROMPT_COMMAND to ensure the cleaner prompt takes precedence.
++# ==============================================================================
++
++set -e
++
++echo ""Setting up cleaner bash prompt...""
++
++# Add custom prompt configuration to .bashrc
++cat >> ~/.bashrc << 'EOF'
++
++# Custom cleaner prompt - override the complex one
++# This needs to run after the __bash_prompt function
++cleaner_prompt() {
++    # Simple format: user: path $ 
++    # Green user, blue path, with spacing for clarity
++    PS1=""\[\033[32m\]${USER}\[\0
+--- .devcontainer/postCreateCommand/12-install-tikz-and-image-tools.sh (added, +105 -0)
+@@ -0,0 +1,105 @@
++#!/bin/bash
++# ==============================================================================
++# 12-install-tikz-and-image-tools.sh
++# ==============================================================================
++# PURPOSE: Install LaTeX/TikZ and image conversion tools for mathematical diagrams
++# 
++# DESCRIPTION:
++#   Installs LaTeX distribution with TikZ support and various image conversion
++#   tools for working with mathematical diagrams and visualizations. This enables
++#   creating TikZ diagrams and converting between different image formats.
++#
++# LATEX/TIKZ PACKAGES INSTALLED:
++#   - texlive-latex-base: Core LaTeX system
++#   - texlive-latex-extra: Additional packages including TikZ/PGF
++#   - texlive-fonts-recommended: Standard fonts
++#   - texlive-fonts-extra: Additional fonts for mathematics
++#   - texlive-science: Science and math packages
++#   - texlive-pictures: Graphics and picture packages
++#
++# IMAGE CONVERSION TOOLS INSTALLED:
++#   - imagemagick: Multi-format image conversion (png↔pdf, jpg↔png, etc.)
++#   - inkscape: SVG manipulation and conversion (svg↔png, svg↔pdf)
++#   - ghostscript: PostScript/PDF processing (required by ImageMagick)
++#   - poppler-utils: PDF utilities (pdftoppm, pdfimages, pdftotext)
++#
++# COMMON CONVERSION COMMANDS ENABLED:
++#   - convert image.png image.pdf  (ImageMagick)
++#   - inkscape --export-png=out.png input.svg  (Inkscape)
++#   - pdftoppm -png input.pdf output  (Poppler)
++#   - pdflatex tikz_diagram.tex  (L
+--- .github/workflows/ci.yml (modified, +5 -49)
+@@ -10,7 +10,7 @@ env:
+   PYTHON_VERSION: ""3.11""
+ 
+ jobs:
+-  lint:
++  ci:
+     runs-on: ubuntu-latest
+     steps:
+     - uses: actions/checkout@v4
+@@ -19,53 +19,19 @@ jobs:
+       uses: astral-sh/setup-uv@v3
+       with:
+         enable-cache: true
+-        cache-dependency-glob: ""pyproject.toml""
++        cache-dependency-glob: ""uv.lock""
+     
+     - name: Set up Python
+       run: uv python install ${{ env.PYTHON_VERSION }}
+     
+-    - name: Install dependencies
+-      run: uv sync --frozen --extra dev
++    - name: Install CI dependencies
++      run: uv sync --frozen --extra ci
+     
+     - name: Run ruff",Out of scope
+3245369952,Extract API calls into @helperai/client package,,,Unavailable
+2972920551,[refactor] Extract JournalEncounter-related functionality to UI/JournalEncounter.lua module,"This PR extracts all JournalEncounter-related functionality from WoW_Tooltips.lua into a new modular file at UI/JournalEncounter.lua and improves the Talents.lua module with better revert translations functionality.
+
+The PR includes:
+- New UI/JournalEncounter.lua module with all JournalEncounter-related functions
+- Updated WoW_Tooltips.lua with JournalEncounter code removed
+- Improved Talents.lua with better revert translations functionality and toggle button
+- Proper toggle buttons for enabling/disabling translations in both modules
+
+This modularization follows the same pattern as the Professions.lua module, making the codebase more maintainable and easier to understand.
+
+Link to Devin run: https://app.devin.ai/sessions/2fa39e9b4a074659beeb685ec773a531
+Requested by: Salah Alrashidi ([email removed])","Changed files (3): common/UI/JournalEncounter.lua, common/UI/Talents.lua, common/WoW_Tooltips.lua
+--- common/UI/JournalEncounter.lua (added, +477 -0)
+@@ -0,0 +1,477 @@
++
++
++function ST_revertJournalEncounterTranslations()
++    local elementsToRevert = {
++        EncounterJournalInstanceSelect and EncounterJournalInstanceSelect.Title,
++        EncounterJournalTitleText,
++        EncounterJournalMonthlyActivitiesTab and EncounterJournalMonthlyActivitiesTab.Text,
++        EncounterJournalSuggestTab and EncounterJournalSuggestTab.Text,
++        EncounterJournalDungeonTab and EncounterJournalDungeonTab.Text,
++        EncounterJournalRaidTab and EncounterJournalRaidTab.Text,
++        EncounterJournalLootJournalTab and EncounterJournalLootJournalTab.Text,
++        
++        EncounterJournalMonthlyActivitiesFrame and EncounterJournalMonthlyActivitiesFrame.HeaderContainer and EncounterJournalMonthlyActivitiesFrame.HeaderContainer.Month,
++        EncounterJournalMonthlyActivitiesFrame and EncounterJournalMonthlyActivitiesFrame.HeaderContainer and EncounterJournalMonthlyActivitiesFrame.HeaderContainer.Title,
++        EncounterJournalMonthlyActivitiesFrame and EncounterJournalMonthlyActivitiesFrame.HeaderContainer and EncounterJournalMonthlyActivitiesFrame.HeaderContainer.TimeLeft,
++        EncounterJournalMonthlyActivitiesFrame and EncounterJournalMonthlyActivitiesFrame.BarComplete and EncounterJournalMonthlyActivitiesFrame.BarComplete.AllRewardsCollectedText,
++        EncounterJournalMonthlyActivitiesFrame and EncounterJournalMonthlyActivitiesFrame.BarComplete and EncounterJournalMonthlyActivitiesFrame.BarComplete.PendingRewardsText
+--- common/UI/Talents.lua (added, +412 -0)
+@@ -0,0 +1,412 @@
++
++function ST_revertTalentTranslations()
++    local elementsToRevert = {
++        ClassTalentFrame and ClassTalentFrame.TalentsTab and ClassTalentFrame.TalentsTab.ApplyButton and ClassTalentFrame.TalentsTab.ApplyButton.Text,
++        
++        PlayerSpellsFrame and PlayerSpellsFrame.TalentsFrame and PlayerSpellsFrame.TalentsFrame.HeroTalentsContainer and PlayerSpellsFrame.TalentsFrame.HeroTalentsContainer.LockedLabel1,
++        PlayerSpellsFrame and PlayerSpellsFrame.TalentsFrame and PlayerSpellsFrame.TalentsFrame.HeroTalentsContainer and PlayerSpellsFrame.TalentsFrame.HeroTalentsContainer.LockedLabel2,
++        PlayerSpellsFrame and PlayerSpellsFrame.TalentsFrame and PlayerSpellsFrame.TalentsFrame.ClassCurrencyDisplay and PlayerSpellsFrame.TalentsFrame.ClassCurrencyDisplay.CurrencyLabel,
++        PlayerSpellsFrame and PlayerSpellsFrame.TalentsFrame and PlayerSpellsFrame.TalentsFrame.SpecCurrencyDisplay and PlayerSpellsFrame.TalentsFrame.SpecCurrencyDisplay.CurrencyLabel
++    }
++    
++    if PlayerSpellsFrame and PlayerSpellsFrame.SpecFrame and PlayerSpellsFrame.SpecFrame.SpecContentFramePool then
++        for specContentFrame in PlayerSpellsFrame.SpecFrame.SpecContentFramePool:EnumerateActive() do
++            if specContentFrame then
++                table.insert(elementsToRevert, specContentFrame.RoleName)
++                table.insert(elementsToRevert, specContentFrame.SampleAbilityText)
++                table.insert(elementsToRevert, specContentFrame.A
+--- common/WoW_Tooltips.lua (modified, +103 -463)
+@@ -2,6 +2,7 @@
+ -- Author: Platine [[email removed]]
+ -- Co-Author: Dragonarab[WoWAR], Hakan YILMAZ[WoWTR]
+ -------------------------------------------------------------------------------------------------------
++-------------------------------------------------------------------------------------------------------
+ 
+ -- Local Variables
+ local _G = _G;
+@@ -352,7 +353,7 @@ function ST_TranslatePrepare(ST_origin, ST_tlumacz)
+             wartab[arg0] = tostring(math.floor(w)):reverse():gsub(""(%d%d%d)(%d%d%d)"", ""%1,%2""):gsub(""(%-?)$"", ""%1""):reverse();    -- tu mamy kolejne cyfry z oryginału
+          elseif (math.floor(w)>999) then
+             wartab[arg0] = tostring(math.floor(w)):reverse():gsub(""(%d%d%d)"", ""%1,""):gsub(""(%-?)$"", ""%1""):reverse();   -- tu mamy kolejne cyfry z oryginału
+-         else   
++         else
+             wartab[arg0] = tostring(math.floor(w));
+          end
+       else                                                           -- formatowanie do postaci: 99.123.456 (Europe)
+@@ -362,7 +363,7 @@ function ST_TranslatePrepare(ST_origin, ST_tlumacz)
+             wartab[arg0] = tostring(math.floor(w)):reverse():gsub(""(%d%d%d)(%d%d%d)"", ""%1,%2""):gsub(""(%-?)$"", ""%1""):reverse();   -- tu mamy kolejne cyfry z oryginału
+          elseif (math.floor(w)>999) then
+             wartab[arg0] = tostring(math.floor(w)):reverse():gsub(""(%d%d%d)"", ""%1,""):gsub(""(%-?)$"", ""%1""):reverse();   -- tu mamy kolejne cyfry z oryginału
+-         else   
++         else
+          ",Consistent
+3215422687,Move FirebaseAuth logic to new AuthFirebaseService,"## Summary
+- create `IAuthService` interface exposing a Stream of `AppUser`
+- implement `AuthFirebaseService` with `FirebaseAuth`
+- refactor `AuthCubit` to rely only on `IAuthService`
+- register new service and interface in `injection.dart`
+
+## Testing
+- `flutter --version` *(fails: command not found)*
+
+------
+https://chatgpt.com/codex/tasks/task_e_686e40ded5c48333a4ecc3bf0b1428e9","Changed files (4): data/services/auth_firebase_service.dart, domain/services/i_auth_service.dart, feature/auth/auth_cubit.dart, injection.dart
+--- data/services/auth_firebase_service.dart (added, +57 -0)
+@@ -0,0 +1,57 @@
++import 'package:firebase_auth/firebase_auth.dart';
++import '../../domain/models/app_user.dart';
++import '../../domain/services/i_auth_service.dart';
++import '../repositories/app_user_repository.dart';
++
++class AuthFirebaseService implements IAuthService {
++  final FirebaseAuth _firebaseAuth;
++  final AppUserRepository _userRepository;
++
++  AuthFirebaseService(this._firebaseAuth, this._userRepository);
++
++  @override
++  Stream<AppUser?> authStateChanges() {
++    return _firebaseAuth.authStateChanges().asyncExpand((user) async* {
++      if (user == null) {
++        yield null;
++        return;
++      }
++      final existing = await _userRepository.getUserStream(user.uid).first;
++      if (existing == null) {
++        final newUser = AppUser.defaultUser(
++          id: user.uid,
++          email: user.email ?? '',
++        );
++        await _userRepository.saveUser(newUser);
++      }
++      yield* _userRepository.getUserStream(user.uid);
++    });
++  }
++
++  @override
++  Future<void> signUp(String email, String password) async {
++    final cred = await _firebaseAuth.createUserWithEmailAndPassword(
++      email: email,
++      password: password,
++    );
++    final user = cred.user;
++    if (user != null) {
++      final newUser = AppUser.defaultUser(
++        id: user.uid,
++        email: user.email ?? '',
++      );
++      await _userRepository.saveUser(newUser);
++    }
++  }
++
++  @override
++  Future<void> signIn(String email, String password) {
++    return _firebas
+--- domain/services/i_auth_service.dart (added, +8 -0)
+@@ -0,0 +1,8 @@
++import '../models/app_user.dart';
++
++abstract class IAuthService {
++  Stream<AppUser?> authStateChanges();
++  Future<void> signUp(String email, String password);
++  Future<void> signIn(String email, String password);
++  Future<void> signOut();
++}
+--- feature/auth/auth_cubit.dart (modified, +17 -54)
+@@ -1,16 +1,13 @@
+ import 'dart:async';
+ 
+ import 'package:flutter_bloc/flutter_bloc.dart';
+-import 'package:firebase_auth/firebase_auth.dart';
+ import 'auth_state.dart';
+-import '../../data/repositories/app_user_repository.dart';
+ import '../../domain/models/app_user.dart';
++import '../../domain/services/i_auth_service.dart';
+ 
+ class AuthCubit extends Cubit<AuthState> {
+-  final FirebaseAuth _firebaseAuth;
+-  final AppUserRepository _userRepository;
+-  late final StreamSubscription<User?> _authSub;
+-  StreamSubscription<AppUser?>? _userStreamSub;
++  final IAuthService _authService;
++  late final StreamSubscription<AppUser?> _authSub;
+ 
+   AppUser? _currentUser;
+   AppUser? get currentUser => _currentUser;
+@@ -24,32 +21,13 @@ class AuthCubit extends Cubit<AuthState> {
+     _loginPassword = '';
+   }
+ 
+-  AuthCubit(this._firebaseAuth, this._userRepository) : super(AuthInitial()) {
+-    // Nasłuchujemy zmian stanu autoryzacji.
+-    _authSub = _firebaseAuth.authStateChanges().listen((user) async {
+-      if (user == null) {
+-        await _userStreamSub?.cancel();
+-        emit(AuthUnauthenticated());
++  AuthCubit(this._authService) : super(AuthInitial()) {
++    _authSub = _authService.authStateChanges().listen((appUser) {
++      _currentUser = appUser;
++      if (appUser != null) {
++        emit(AuthAuthenticated());
+       } else {
+-        // Użytkownik zalogowany – pobieramy dane z Firestore i subskrybujemy dalsze zmiany.
+-        final appUserFromStream = await _userReposit
+--- injection.dart (modified, +10 -2)
+@@ -3,6 +3,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
+ import 'package:get_it/get_it.dart';
+ import 'package:kabast/data/repositories/app_user_repository.dart';
+ import 'package:kabast/data/services/app_user_firebase_service.dart';
++import 'package:kabast/data/services/auth_firebase_service.dart';
+ 
+ import 'package:kabast/data/repositories/employee_repository.dart';
+ import 'package:kabast/data/repositories/vehicle_repository.dart';
+@@ -12,6 +13,7 @@ import 'package:kabast/data/services/vehicle_firebase_service.dart';
+ import 'package:kabast/domain/services/i_app_user_service.dart';
+ import 'package:kabast/domain/services/i_employee_service.dart';
+ import 'package:kabast/domain/services/i_vehicle_service.dart';
++import 'package:kabast/domain/services/i_auth_service.dart';
+ import 'package:kabast/feature/auth/auth_cubit.dart';
+ import 'package:kabast/feature/grafik/cubit/grafik_cubit.dart';
+ import 'package:kabast/feature/date/date_cubit.dart';
+@@ -59,10 +61,16 @@ Future<void> setupLocator() async {
+     () => GrafikElementRepository(getIt<IGrafikElementService>()),
+   );
+ 
++  getIt.registerLazySingleton<IAuthService>(
++    () => AuthFirebaseService(
++      getIt<FirebaseAuth>(),
++      getIt<AppUserRepository>(),
++    ),
++  );
++
+   //CUBIT
+-  // Rejestracja AuthCUBIT jako factory – przekazujemy FirebaseAuth oraz AppUserRepository
+   getIt.registerFactory<AuthCubit>(
+-    () => AuthCubit(getIt<FirebaseAuth>(), getIt<AppUserRepository>()),
++    () => AuthCubit",Consistent
+2778650223,refactor: move SumOrderComparator into separate files,"This PR refactors SumOrderComparator into separate .h and .cpp files, following the successful implementation from PR #664.
+
+Link to Devin run: https://app.devin.ai/sessions/ce23b19cd8f242b79c0680bea3f2c041","Changed files (5): omnn/math/Sum.cpp, omnn/math/Sum.h, omnn/math/SumOrderComparator.cpp, omnn/math/SumOrderComparator.h, omnn/math/Valuable.cpp
+--- omnn/math/Sum.cpp (modified, +9 -103)
+@@ -2,6 +2,7 @@
+ // Created by Сергей Кривонос on 25.09.17.
+ //
+ #include ""Sum.h""
++#include ""SumOrderComparator.h""
+ #include ""Euler.h""
+ #include ""Formula.h""
+ #include ""Fraction.h""
+@@ -16,14 +17,13 @@
+ #include ""System.h""
+ #include ""VarHost.h""
+ #include ""Cache.h""
++#include ""SumOrderComparator.h""
+ 
+ #include <omnn/rt/antiloop.hpp>
+ #include <rt/cl.h>
+ #include <rt/each.hpp>
+ #include <rt/Divisors.hpp>
+ 
+-//TODO:
+-//import std;
+ #include <algorithm>
+ #include <cmath>
+ #include <functional>
+@@ -34,11 +34,9 @@
+ #include <thread>
+ #include <type_traits>
+ 
+-
+ namespace omnn::math {
+ 
+-namespace
+-{
++namespace {
+     CACHE(DbSumBalancingCache);
+     CACHE(DbSumGCDCache);
+     CACHE(DbSumModCache);
+@@ -47,101 +45,9 @@ namespace
+     CACHE(DbSumSolutionsAllRootsCache);
+     CACHE(DbSumSolutionsARootCache);
+     CACHE(DbSumSqCache);
++}
+ 
+-
+-        // inequality should cover all cases
+-        auto toc = [](const Valuable& x, const Valuable& y) // type order comparator
+-        {
+-			using namespace std;
+-            static type_index order[] = {
+-                typeid(NaN),
+-                typeid(MInfinity),
+-                typeid(Sum),
+-                typeid(Product),
+-                typeid(Exponentiation),
+-                typeid(Variable),
+-                typeid(Euler),
+-                typeid(Pi),
+-                typeid(MinusOneSurd),
+-                typeid(Integer),
+-                typeid(Fraction),
+-                typeid(PrincipalSurd),
+-                typeid(Modulo),
+-
+--- omnn/math/Sum.h (modified, +4 -15)
+@@ -7,23 +7,13 @@
+ #include <unordered_set>
+ #include ""ValuableCollectionDescendantContract.h""
+ #include ""Formula.h""
++#include ""SumOrderComparator.h""
+ //#include <boost/container/set.hpp>
+ //#include <boost/unordered_set.hpp>
+ 
+-namespace omnn{
+-namespace math {
++namespace omnn::math {
+ 
+-    struct SumOrderComparator
+-    {
+-        bool operator()(const Valuable&, const Valuable&) const;
+-    };
+-
+-    using sum_cont = // ensure Add/Update/Delete validness if you change this structure
+-        std::set<Valuable, SumOrderComparator>
+-//        boost::container::set<Valuable, SumOrderComparator>
+-//        std::unordered_multiset<Valuable>
+-//        boost::unordered_multiset<Valuable>
+-    ;
++using sum_cont = std::set<Valuable, SumOrderComparator>;
+ 
+ class Sum
+     : public ValuableCollectionDescendantContract<Sum, sum_cont>
+@@ -156,5 +146,4 @@ class Sum
+     Valuable Sign() const override;
+ };
+ 
+-
+-}}
++} // namespace omnn::math
+--- omnn/math/SumOrderComparator.cpp (added, +117 -0)
+@@ -0,0 +1,117 @@
++#include ""SumOrderComparator.h""
++#include ""Valuable.h""
++#include ""Sum.h""
++#include ""Product.h""
++#include ""Exponentiation.h""
++#include ""Variable.h""
++#include ""Integer.h""
++#include ""Fraction.h""
++#include ""PrincipalSurd.h""
++#include ""Modulo.h""
++#include ""Infinity.h""
++#include ""Euler.h""
++#include ""i.h""
++#include ""pi.h""
++#include ""NaN.h""
++
++#include <algorithm>
++#include <typeindex>
++
++namespace omnn::math {
++
++namespace {
++    // inequality should cover all cases
++    bool type_order_comparator(const Valuable& x, const Valuable& y) // type order comparator
++    {
++        using namespace std;
++        static type_index order[] = {
++            typeid(omnn::math::NaN),
++            typeid(MInfinity),
++            typeid(Sum),
++            typeid(Product),
++            typeid(Exponentiation),
++            typeid(Variable),
++            typeid(Euler),
++            typeid(Pi),
++            typeid(MinusOneSurd),
++            typeid(Integer),
++            typeid(Fraction),
++            typeid(PrincipalSurd),
++            typeid(Modulo),
++            typeid(Infinity),
++        };
++
++        static auto ob = std::begin(order);
++        static auto oe = std::end(order);
++
++        auto it1 = std::find(ob, oe, x.Type());
++        assert(it1!=oe); // IMPLEMENT
++        auto it2 = std::find(ob, oe, y.Type());
++        assert(it2!=oe); // IMPLEMENT
++        return it1 == it2 ? x > y : it1 < it2;
++    }
++}
++
++const SumOrderComparator::TypeOrderComparator SumOrderComparator::
+--- omnn/math/SumOrderComparator.h (added, +13 -0)
+@@ -0,0 +1,13 @@
++#pragma once
++
++namespace omnn::math {
++
++class Valuable;
++
++struct SumOrderComparator {
++    using TypeOrderComparator = bool(*)(const Valuable&, const Valuable&);
++    static const TypeOrderComparator toc;  // type order comparator
++    bool operator()(const Valuable&, const Valuable&) const;
++};
++
++} // namespace omnn::math
+--- omnn/math/Valuable.cpp (modified, +135 -55)
+@@ -52,11 +52,13 @@ using namespace ::std::string_view_literals;
+ #undef min
+ #endif
+ 
+-namespace omnn::math {
+-    const a_int Valuable::a_int_cz = 0;
+-    const max_exp_t Valuable::max_exp_cz(a_int_cz);
++namespace omnn {
++namespace math {
+ 
+-    namespace constants {
++const a_int Valuable::a_int_cz = 0;
++const max_exp_t Valuable::max_exp_cz(a_int_cz);
++
++namespace constants {
+     constexpr const Valuable& e = constant::e;
+     constexpr const Valuable& i = constant::i;
+     constexpr const Valuable& zero = vo<0>();
+@@ -67,6 +69,7 @@ namespace omnn::math {
+     const Fraction Quarter {1, 4};
+     constexpr const Valuable& quarter = Quarter;
+     constexpr const Valuable& minus_1 = vo<-1>();
++    constexpr const Valuable& negative_one = minus_1;
+ 
+     const Exponentiation PlusMinusOne(1, Fraction{1_v, 2_v}); // ±1
+     constexpr const Valuable& plus_minus_1 = PlusMinusOne;                                                  // ±1
+@@ -1800,39 +1803,88 @@ bool Valuable::SerializedStrEqual(const std::string_view& s) const {
+     }
+ 
+ 	Valuable Valuable::Sign() const {
+-        if (exp)
++        if (IsNaN()) {
++            return *this;  // NaN propagates through Sign()
++        }
++        if (exp) {
+             return exp->Sign();
+-        else {
+-            auto sign = Abs();
+-            sign /= *this;
+-   ",Consistent
+3161550785,Extract Instagram posts component,"## Summary
+- extract instagram post embed logic to new `InstagramPosts` component
+- refactor `Section1` to use `InstagramPosts`
+
+## Testing
+- `npm run lint`
+- `npm run build`
+
+
+------
+https://chatgpt.com/codex/tasks/task_e_6854a11533708323960956a51fcaedbb","Changed files (2): src/components/InstagramPosts.jsx, src/components/Section1.jsx
+--- src/components/InstagramPosts.jsx (added, +31 -0)
+@@ -0,0 +1,31 @@
++import React, { useEffect } from ""react"";
++
++const InstagramPosts = ({ posts }) => {
++  useEffect(() => {
++    const scriptId = ""instagram-embed-script"";
++    if (!document.getElementById(scriptId)) {
++      const script = document.createElement(""script"");
++      script.id = scriptId;
++      script.src = ""//www.instagram.com/embed.js"";
++      script.async = true;
++      document.body.appendChild(script);
++    } else if (window.instgrm) {
++      window.instgrm.Embeds.process();
++    }
++  }, []);
++
++  return (
++    <div className=""instagram-posts"">
++      {posts.map((url) => (
++        <div
++          key={url}
++          dangerouslySetInnerHTML={{
++            __html: `<blockquote class=""instagram-media"" data-instgrm-captioned data-instgrm-permalink=""${url}"" data-instgrm-version=""14"" style=""width:100%;max-width:540px;margin:auto;""></blockquote>`,
++          }}
++        />
++      ))}
++    </div>
++  );
++};
++
++export default InstagramPosts;
+--- src/components/Section1.jsx (modified, +6 -18)
+@@ -1,27 +1,15 @@
+-import React, { useEffect } from ""react"";
++import React from ""react"";
++import InstagramPosts from ""./InstagramPosts"";
+ 
+ const Section1 = () => {
+-  useEffect(() => {
+-    const scriptId = ""instagram-embed-script"";
+-    if (!document.getElementById(scriptId)) {
+-      const script = document.createElement(""script"");
+-      script.id = scriptId;
+-      script.src = ""//www.instagram.com/embed.js"";
+-      script.async = true;
+-      document.body.appendChild(script);
+-    } else if (window.instgrm) {
+-      window.instgrm.Embeds.process();
+-    }
+-  }, []);
+-
+-  const embedHtml = `
+-    <blockquote class=""instagram-media"" data-instgrm-captioned data-instgrm-permalink=""https://www.instagram.com/reel/C9XEKTZoeBv/?utm_source=ig_embed&amp;utm_campaign=loading"" data-instgrm-version=""14"" style=""width:100%;max-width:540px;margin:auto;""></blockquote>
+-  `;
++  const posts = [
++    ""https://www.instagram.com/reel/C9XEKTZoeBv/?utm_source=ig_embed&amp;utm_campaign=loading"",
++  ];
+ 
+   return (
+     <section className=""section-1"">
+       <h2>Bizimle Tanışın</h2>
+-      <div dangerouslySetInnerHTML={{ __html: embedHtml }} />
++      <InstagramPosts posts={posts} />
+     </section>
+   );
+ };",Consistent
+3235742927,Move session fetch out of auth layout,"## Summary
+- introduce `AuthSession` server component
+- refactor auth layout to use `AuthSession` and make it static
+
+## Testing
+- `npm run lint` *(fails: Invalid Options)*
+- `npm test`
+
+
+------
+https://chatgpt.com/codex/tasks/task_e_68779851c0248332a0f44ff3910402de","Changed files (2): talentify-next-frontend/app/(auth)/layout.tsx, talentify-next-frontend/components/AuthSession.tsx
+--- talentify-next-frontend/app/(auth)/layout.tsx (modified, +4 -12)
+@@ -1,14 +1,11 @@
+ // app/(auth)/layout.tsx
+ 
+-export const dynamic = 'force-dynamic'
+-
+ import React from ""react""
+ import ""../globals.css""
+ import Header from ""@/components/Header""
+ import Footer from ""@/components/Footer""
+ import { Inter, Noto_Sans_JP } from ""next/font/google""
+-import { createClient } from ""@/lib/supabase/server""
+-import { SupabaseProvider } from ""@/lib/supabase/provider""
++import AuthSession from ""@/components/AuthSession"" // ✅ こちらを残す
+ 
+ const inter = Inter({
+   subsets: [""latin""],
+@@ -30,24 +27,19 @@ export const metadata = {
+   },
+ }
+ 
+-export default async function AuthLayout({
++export default function AuthLayout({
+   children,
+ }: {
+   children: React.ReactNode
+ }) {
+-  const supabase = await createClient()
+-  const {
+-    data: { session },
+-  } = await supabase.auth.getSession()
+-
+   return (
+     <html lang=""ja"" className={`${inter.variable} ${noto.variable}`}>
+       <body className=""font-sans antialiased bg-white text-black"">
+-        <SupabaseProvider session={session}>
++        <AuthSession>
+           <Header />
+           {children}
+           <Footer />
+-        </SupabaseProvider>
++        </AuthSession>
+       </body>
+     </html>
+   )
+--- talentify-next-frontend/components/AuthSession.tsx (added, +16 -0)
+@@ -0,0 +1,16 @@
++import React from ""react""
++import { createClient } from ""@/lib/supabase/server""
++import { SupabaseProvider } from ""@/utils/supabase/provider""
++
++export default async function AuthSession({
++  children,
++}: {
++  children: React.ReactNode
++}) {
++  const supabase = await createClient()
++  const {
++    data: { session },
++  } = await supabase.auth.getSession()
++
++  return <SupabaseProvider session={session}>{children}</SupabaseProvider>
++}",Consistent
+3147820930,Move shifted_log1p to features module,,,Unavailable
+3243524171,Move config classes from trainer/config to workers/config,"_PR description is being written. Please check back in a minute._ 
+
+Devin Session: https://app.devin.ai/sessions/c47f5683d1e949ff8b6031a138bcff3f
+    
+<!-- This is an auto-generated description by cubic. -->
+---
+
+## Summary by cubic
+Moved all config classes for actors and critics from verl/trainer/config to verl/workers/config, and updated all imports and YAML config files to use the new locations.
+
+- **Refactors**
+  - Moved ActorConfig, FSDPActorConfig, McoreActorConfig, PolicyLossConfig, CriticConfig, FSDPCriticConfig, McoreCriticConfig, and related model/engine/optimizer configs to verl/workers/config.
+  - Updated all Python imports and YAML _target_ fields to reference the new config paths.
+  - Regenerated auto-generated trainer config files to match the new structure.
+
+<!-- End of auto-generated description by cubic. -->
+
+","Changed files (103): .github/workflows/README.md, .github/workflows/checkpoint_converter.yml, .github/workflows/e2e_dapo.yml, .github/workflows/e2e_eval_aime24.yml, .github/workflows/e2e_ppo_trainer.yml, .github/workflows/e2e_ppo_trainer_megatron_sglang.yml, .github/workflows/e2e_ppo_trainer_megatron_vllm.yml, .github/workflows/e2e_spin.yml, .github/workflows/e2e_sppo.yml, .github/workflows/gpu_unit_tests.yml, .github/workflows/model.yml, .github/workflows/sgl.yml, docker/Dockerfile.extention.awsefa, docker/Dockerfile.vllm.sglang.megatron.deepseek, docker/README.md, docker/verl0.4-cu124-torch2.6-fa2.7.4/Dockerfile.app.sglang.vllm.mcore0.12, docker/verl0.4-cu124-torch2.6-fa2.7.4/Dockerfile.app.sglang.vllm.mcore0.12.deepep, docker/verl0.4-cu124-torch2.6-fa2.7.4/Dockerfile.app.vllm.mcore0.12, docker/verl0.4-cu124-torch2.6-fa2.7.4/Dockerfile.app.vllm.mcore0.12.deepep, docker/verl0.4-cu124-torch2.6-fa2.7.4/Dockerfile.app.vllm.mcore0.13.preview, docker/verl0.4-cu124-torch2.6-fa2.7.4/README.md, docker/verl0.5-cu126-torch2.7-fa2.7.4/Dockerfile.app.sglang.mcore0.12, docker/verl0.5-cu126-torch2.7-fa2.7.4/Dockerfile.app.vllm.mcore0.12, docker/verl0.5-cu126-torch2.7-fa2.7.4/Dockerfile.base.torch2.7.0, docker/verl0.5-cu126-torch2.7-fa2.7.4/Dockerfile.base.torch2.7.1, docker/verl0.5-cu126-torch2.7-fa2.7.4/README.md, docker/verl0.5-cu126-torch2.7.1-fa2.8.0/Dockerfile.app.sglang.mcore0.12, docker/verl0.5-cu126-torch2.7.1-fa2.8.0/Dockerfile.app.sglang.mcore0.13.preview, docker/verl0.5-cu126-torch2.7.1-fa2.8.0/Dockerfile.base, docker/verl0.5-cu126-torch2.7.1-fa2.8.0/README.md
+--- .github/workflows/README.md (modified, +1 -1)
+@@ -31,7 +31,7 @@ permissions:
+   contents: read
+ 
+ env:
+-  IMAGE: ""your vemlp image"" # e.g. ""verl-ci-cn-beijing.cr.volces.com/verlai/verl:app-verl0.4-vllm0.8.5-mcore0.12.1""
++  IMAGE: ""your vemlp image"" # e.g. ""verl-ci-cn-beijing.cr.volces.com/verlai/verl:app-verl0.4-vllm0.8.5-mcore0.12.2""
+   DYNAMIC_RUNNER_URL: ""https://sd10g3clalm04ug7alq90.apigateway-cn-beijing.volceapi.com/runner"" # public veFaas api
+ 
+ jobs:
+--- .github/workflows/checkpoint_converter.yml (modified, +2 -2)
+@@ -84,7 +84,7 @@ jobs:
+       NO_PROXY: ""localhost,127.0.0.1""
+       HF_HUB_ENABLE_HF_TRANSFER: ""0"" # This is more stable
+     container:
+-      image: verlai/verl:app-verl0.4-sglang0.4.6.post5-vllm0.8.5-mcore0.12.1
++      image: verlai/verl:app-verl0.4-sglang0.4.6.post5-vllm0.8.5-mcore0.12.2-te2.2
+       options: --gpus all --shm-size=10g
+     steps:
+       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+@@ -114,7 +114,7 @@ jobs:
+       HF_HUB_ENABLE_HF_TRANSFER: ""0"" # This is more stable
+       HF_ENDPOINT: ""https://hf-mirror.com""
+     container:
+-      image: verlai/verl:app-verl0.4-sglang0.4.6.post5-vllm0.8.5-mcore0.12.1
++      image: verlai/verl:app-verl0.4-sglang0.4.6.post5-vllm0.8.5-mcore0.12.2-te2.2
+       options: --gpus all --shm-size=10g
+     steps:
+       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+--- .github/workflows/e2e_dapo.yml (modified, +1 -1)
+@@ -94,7 +94,7 @@ jobs:
+       HF_ENDPOINT: ""https://hf-mirror.com""
+       HF_HUB_ENABLE_HF_TRANSFER: ""0"" # This is more stable
+     container:
+-      image: verlai/verl:app-verl0.4-vllm0.8.5-mcore0.12.1
++      image: verlai/verl:app-verl0.4-vllm0.8.5-mcore0.12.2-te2.2
+       options: --gpus all --shm-size=10g
+     steps:
+       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+--- .github/workflows/e2e_eval_aime24.yml (modified, +1 -1)
+@@ -88,7 +88,7 @@ permissions:
+   contents: read
+ 
+ env:
+-  IMAGE: ""verl-ci-cn-beijing.cr.volces.com/verlai/verl:app-verl0.4-vllm0.8.5-mcore0.12.1""
++  IMAGE: ""verl-ci-cn-beijing.cr.volces.com/verlai/verl:app-verl0.4-vllm0.8.5-mcore0.12.2-te2.2""
+   DYNAMIC_RUNNER_ENDPOINT: ""https://sd10g3clalm04ug7alq90.apigateway-cn-beijing.volceapi.com/runner""
+ 
+ jobs:
+--- .github/workflows/e2e_ppo_trainer.yml (modified, +12 -7)
+@@ -87,7 +87,7 @@ jobs:
+       HF_ENDPOINT: ""https://hf-mirror.com""
+       HF_HUB_ENABLE_HF_TRANSFER: ""0"" # This is more stable
+     container:
+-      image: verlai/verl:app-verl0.4-vllm0.8.5-mcore0.12.1
++      image: verlai/verl:app-verl0.4-vllm0.8.5-mcore0.12.2-te2.2
+       options: --gpus all --shm-size=10g
+     steps:
+       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+@@ -101,10 +101,15 @@ jobs:
+           ray stop --force
+           python3 examples/data_preprocess/gsm8k.py
+       # HF sanity
+-      - name: Running GSM8K E2E training tests on 1 L20 GPU with hf for santiy
++      - name: Running GSM8K E2E training tests on 1 L20 GPU with hf for sanity
+         run: |
+           ray stop --force
+           bash tests/special_e2e/ppo_trainer/run_single_gpu.sh
++      # HF sanity
++      - name: Running GSM8K E2E training tests on 1 L20 GPU with engine interface for sanity.
++        run: |
++          ray stop --force
++          bash tests/special_e2e/ppo_trainer/run_single_gpu_with_engine.sh
+       # Function RM
+       - name: Running GSM8K E2E training tests on 8 L20 GPUs with rmpad using function rm with validation and saving (FSDP_SIZE=8)
+         run: |
+@@ -218,7 +223,7 @@ jobs:
+       HF_ENDPOINT: ""https://hf-mirror.com""
+       HF_HUB_ENABLE_HF_TRANSFER: ""0"" # This is more stable
+     container:
+-      image: verlai/verl:app-verl0.4-vllm0.8.5-mcore0.12.1
++      image: verlai/verl:app-verl0.4-vllm0.8.5-mcore0.12.2-te2.2
+       options: --gpus 
+--- .github/workflows/e2e_ppo_trainer_megatron_sglang.yml (modified, +1 -1)
+@@ -85,7 +85,7 @@ permissions:
+   contents: read
+ 
+ env:
+-  IMAGE: ""verl-ci-cn-beijing.cr.volces.com/verlai/verl:app-verl0.4-sglang0.4.6.post5-vllm0.8.5-mcore0.12.1""
++  IMAGE: ""verl-ci-cn-beijing.cr.volces.com/verlai/verl:app-verl0.4-sglang0.4.6.post5-vllm0.8.5-mcore0.12.2-te2.2""
+   DYNAMIC_RUNNER_ENDPOINT: ""https://sd10g3clalm04ug7alq90.apigateway-cn-beijing.volceapi.com/runner""
+ 
+ jobs:
+--- .github/workflows/e2e_ppo_trainer_megatron_vllm.yml (modified, +1 -1)
+@@ -85,7 +85,7 @@ permi",Inconsistent
+3270282639,Move plugin keymaps into keymaps modules,"## Summary
+- move Diffview key mappings into a dedicated keymap module
+- move Conform format keymap to its own module
+- reference the new keymap modules from plugin specs
+- document git Diffview shortcuts in README
+- refactor keymap general module to use unified mapping helper
+
+## Testing
+- `git status --short`
+
+
+------
+https://chatgpt.com/codex/tasks/task_e_68878bf8005483208db225d314f22cc1","Changed files (6): README.md, lua/core/keymaps/conform.lua, lua/core/keymaps/diffview.lua, lua/core/keymaps/general.lua, lua/plugins/dev/conform.lua, lua/plugins/git/diffview.lua
+--- README.md (modified, +7 -0)
+@@ -159,6 +159,13 @@
+ - `i`：进入当前目录为根
+ - `u`：回到上级目录
+ 
++### Git
++
++- `<leader>gd`：打开 Diffview
++- `<leader>gD`：关闭 Diffview
++- `<leader>gh`：查看文件历史
++- `<leader>gH`：关闭文件历史
++
+ ### Quicknote
+ 
+ - `<leader>qn`：新建当前行笔记
+--- lua/core/keymaps/conform.lua (added, +13 -0)
+@@ -0,0 +1,13 @@
++local M = {}
++
++M.keys = {
++    {
++        ""<leader>cf"",
++        function()
++            require(""conform"").format({ lsp_fallback = true })
++        end,
++        desc = ""Format buffer"",
++    },
++}
++
++return M
+--- lua/core/keymaps/diffview.lua (added, +10 -0)
+@@ -0,0 +1,10 @@
++local M = {}
++
++M.keys = {
++    { ""<leader>gd"", ""<cmd>DiffviewOpen<CR>"", desc = ""Git Diff View"" },
++    { ""<leader>gD"", ""<cmd>DiffviewClose<CR>"", desc = ""Close Diff View"" },
++    { ""<leader>gh"", ""<cmd>DiffviewFileHistory<CR>"", desc = ""Git File History"" },
++    { ""<leader>gH"", ""<cmd>DiffviewClose<CR>"", desc = ""Close File History"" },
++}
++
++return M
+--- lua/core/keymaps/general.lua (modified, +32 -26)
+@@ -1,32 +1,38 @@
+ local M = {}
+ 
+ function M.setup()
+-	vim.g.mapleader = "" ""
+-
+-	-- 文件树开关
+-	vim.keymap.set(""n"", ""<leader>e"", "":NvimTreeToggle<CR>"", { desc = ""切换文件树"" })
+-
+-	-- 缓冲区管理
+-	vim.keymap.set(""n"", ""<leader>bd"", ""<cmd>bdelete<CR>"", { desc = ""关闭当前 buffer"" })
+-
+-	-- 使用 <leader>y 将选中文本复制到系统剪贴板
+-	vim.keymap.set({ ""n"", ""v"" }, ""<leader>y"", '""+y', { desc = ""复制到系统剪贴板"" })
+-
+-	-- 使用 <leader>p 从系统剪贴板粘贴
+-	vim.keymap.set({ ""n"", ""v"" }, ""<leader>p"", '""+p', { desc = ""粘贴系统剪贴板"" })
+-	-- Normal 和 Visual 模式：H 跳行首（^），L 跳行尾（$）
+-	vim.keymap.set({ ""n"", ""v"" }, ""H"", ""^"", { desc = ""Jump to line start (non-blank)"" })
+-	vim.keymap.set({ ""n"", ""v"" }, ""L"", ""$"", { desc = ""Jump to line end"" })
+-	local map = vim.keymap.set
+-	local opts = { noremap = true, silent = true }
+-	-- 关闭当前窗口 / 强制关闭
+-	map(""n"", ""<leader>wd"", ""<cmd>close<CR>"", vim.tbl_extend(""force"", opts, { desc = ""关闭当前窗口"" }))
+-	map(""n"", ""<leader>wD"", ""<cmd>close!<CR>"", vim.tbl_extend(""force"", opts, { desc = ""强制关闭窗口"" }))
+-	-- 只保留当前窗口
+-	map(""n"", ""<leader>wo"", ""<cmd>only<CR>"", vim.tbl_extend(""force"", opts, { desc = ""关闭其他窗口"" }))
+-	-- 退出 Neovim（写出 \ 保存）
+-	map(""n"", ""<leader>wq"", ""<cmd>q<CR>"", vim.tbl_extend(""force"", opts, { desc = ""退出 Neovim"" }))
+-	map(""n"", ""<leader>wQ"", ""<cmd>qa!<CR>"", vim.tbl_extend(""force"", opts, { desc = ""强制退出全部"" }))
++    vim.g.mapleader = "" ""
++
++    local function map(mode, lhs, rhs, desc)
++        vim.keymap.set(mode, lhs, rhs, { noremap = true, silent = true, desc = desc })
++    end
++
++    -- 文件树开关
++    map(""n"", ""<leader>e"", ""<cmd
+--- lua/plugins/dev/conform.lua (modified, +2 -10)
+@@ -55,14 +55,6 @@ return {
+ 		}
+ 	end,
+ 
+-	-- 3. 手动触发
+-	keys = {
+-		{
+-			""<leader>cf"",
+-			function()
+-				require(""conform"").format({ lsp_fallback = true })
+-			end,
+-			desc = ""Format buffer"",
+-		},
+-	},
++        -- 3. 手动触发
++        keys = require(""core.keymaps.conform"").keys,
+ }
+--- lua/plugins/git/diffview.lua (modified, +3 -8)
+@@ -6,12 +6,7 @@ return {
+ 		""DiffviewToggleFiles"",
+ 		""DiffviewFileHistory"",
+ 	},
+-	dependencies = { ""nvim-lua/plenary.nvim"" },
+-	keys = {
+-		{ ""<leader>gd"", ""<cmd>DiffviewOpen<CR>"", desc = ""Git Diff View"" },
+-		{ ""<leader>gD"", ""<cmd>DiffviewClose<CR>"", desc = ""Close Diff View"" },
+-		{ ""<leader>gh"", ""<cmd>DiffviewFileHistory<CR>"", desc = ""Git File History"" },
+-		{ ""<leader>gH"", ""<cmd>DiffviewClose<CR>"", desc = ""Close File History"" },
+-	},
+-	config = true,
++        dependencies = { ""nvim-lua/plenary.nvim"" },
++        keys = require(""core.keymaps.diffview"").keys,
++        config = true,
+ }",Consistent
+3209574029,Move pokaListMake and refactor list creation,,,Unavailable
+3175854138,refactor: extract board layout,,,Unavailable
+3232456001,Extract new post creation to component,,,Unavailable
+3206688600,Move WiFi routines to dedicated helper,"## Summary
+- create `wifi_helper` module
+- refactor wifi functionality out of `interact.cpp`
+- include wifi helper where required
+
+## Testing
+- `pio check` *(fails: command not found)*
+
+------
+https://chatgpt.com/codex/tasks/task_e_686a9494402c8326b57c7433aff31115","Changed files (5): include/interact.h, include/wifi_helper.h, src/interact.cpp, src/oled_display.cpp, src/wifi_helper.cpp
+--- include/interact.h (modified, +0 -8)
+@@ -32,9 +32,6 @@ extern ""C"" {
+         #include ""freertos/timers.h""
+ }
+ 
+-#include <WiFi.h>
+-#include <WiFiManager.h>
+-#include <esp_wifi.h>
+ #include <Adafruit_SSD1306.h>
+ #include <web_server_handler.h>
+ //#if defined(MQTT)
+@@ -58,12 +55,9 @@ namespace IOHC {
+   #define MAXCMDS 50
+ #endif
+ 
+-extern TimerHandle_t wifiReconnectTimer;
+-extern WiFiClient wifiClient;                 // Create an ESP32 WiFiClient class to connect to the MQTT server
+ extern Adafruit_SSD1306 display;
+ 
+ enum class ConnState { Connecting, Connected, Disconnected };
+-extern ConnState wifiStatus;
+ extern ConnState mqttStatus;
+ void tokenize(std::string const &str, const char delim, Tokens &out);
+ 
+@@ -75,8 +69,6 @@ struct _cmdEntry {
+ extern _cmdEntry* _cmdHandler[MAXCMDS];
+ extern uint8_t lastEntry;
+ 
+-void connectToWifi();
+-void WiFiEvent(WiFiEvent_t event);
+ 
+ #if defined(DEBUG)
+   #ifndef DEBUG_PORT
+--- include/wifi_helper.h (added, +32 -0)
+@@ -0,0 +1,32 @@
++/*
++   Copyright (c) 2024. CRIDP https://github.com/cridp
++
++   Licensed under the Apache License, Version 2.0 (the ""License"");
++   you may not use this file except in compliance with the License.
++   You may obtain a copy of the License at
++
++           http://www.apache.org/licenses/LICENSE-2.0
++
++   Unless required by applicable law or agreed to in writing, software
++   distributed under the License is distributed on an ""AS IS"" BASIS,
++   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++   See the License for the specific language governing permissions and
++   limitations under the License.
++ */
++
++#ifndef WIFI_HELPER_H
++#define WIFI_HELPER_H
++
++#include <interact.h>
++#include <WiFi.h>
++#include <WiFiManager.h>
++#include <esp_wifi.h>
++
++extern TimerHandle_t wifiReconnectTimer;
++extern WiFiClient wifiClient;
++extern ConnState wifiStatus;
++
++void connectToWifi();
++void WiFiEvent(WiFiEvent_t event);
++
++#endif // WIFI_HELPER_H
+--- src/interact.cpp (modified, +1 -57)
+@@ -18,13 +18,11 @@
+ #include <iohcCozyDevice2W.h>
+ #include <iohcOtherDevice2W.h>
+ #include <interact.h>
++#include <wifi_helper.h>
+ #include <oled_display.h>
+ #include <iohcCryptoHelpers.h>
+ #include <mqtt_handler.h>
+ 
+-TimerHandle_t wifiReconnectTimer;
+-WiFiClient wifiClient;
+-ConnState wifiStatus = ConnState::Connecting;
+ ConnState mqttStatus = ConnState::Disconnected;
+ 
+ _cmdEntry* _cmdHandler[MAXCMDS];
+@@ -39,60 +37,6 @@ void tokenize(std::string const &str, const char delim, Tokens &out) {
+   }
+ }
+ 
+-void connectToWifi() {
+-  Serial.println(""Connecting to Wi-Fi via WiFiManager..."");
+-  wifiStatus = ConnState::Connecting;
+-  updateDisplayStatus();
+-  WiFiClass::mode(WIFI_STA);
+-
+-  ESP_ERROR_CHECK(esp_wifi_set_promiscuous(true));
+-  uint8_t primaryChan = 10;
+-  wifi_second_chan_t secondChan = WIFI_SECOND_CHAN_NONE;
+-  esp_wifi_set_channel(primaryChan, secondChan);
+-  ESP_ERROR_CHECK(esp_wifi_set_protocol(WIFI_IF_STA, WIFI_PROTOCOL_11B|WIFI_PROTOCOL_11G));
+-  ESP_ERROR_CHECK(esp_wifi_set_promiscuous(false));
+-  ESP_ERROR_CHECK(esp_wifi_scan_stop());
+-
+-  WiFiManager wm;
+-  bool res = wm.autoConnect(""iohc-setup"");
+-  if (!res) {
+-    Serial.println(""WiFiManager failed to connect"");
+-    wifiStatus = ConnState::Disconnected;
+-  } else {
+-    Serial.printf(""Connected to WiFi. IP address: %s\n"", WiFi.localIP().toString().c_str());
+-    wifiStatus = ConnState::Connected;
+-  }
+-  updateDisplayStatus();
+-}
+-
+-void WiFiEvent(WiFiEvent_t event) {
+-    switch(event) {
+-    case SYS
+--- src/oled_display.cpp (modified, +1 -0)
+@@ -18,6 +18,7 @@
+ #include <iohcCryptoHelpers.h>
+ #include <iohcRemoteMap.h>
+ #include <interact.h>
++#include <wifi_helper.h>
+ #include <WiFi.h>
+ 
+ Adafruit_SSD1306 display(SCREEN_WIDTH, SCREEN_HEIGHT, &Wire, OLED_RST);
+--- src/wifi_helper.cpp (added, +79 -0)
+@@ -0,0 +1,79 @@
++/*
++   Copyright (c) 2024. CRIDP https://github.com/cridp
++
++   Licensed under the Apache License, Version 2.0 (the ""License"");
++   you may not use this file except in compliance with the License.
++   You may obtain a copy of the License at
++
++           http://www.apache.org/licenses/LICENSE-2.0
++
++   Unless required by applicable law or agreed to in writing, software
++   distributed under the License is distributed on an ""AS IS"" BASIS,
++   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++   See the License for the specific language governing permissions and
++   limitations under the License.
++ */
++
++#include <wifi_helper.h>
++#include <oled_display.h>
++#include <mqtt_handler.h>
++
++TimerHandle_t wifiReconnectTimer;
++WiFiClient wifiClient;
++ConnState wifiStatus = ConnState::Connecting;
++
++void connectToWifi() {
++  Serial.println(""Connecting to Wi-Fi via WiFiManager..."");
++  wifiStatus = ConnState::Connecting;
++  updateDisplayStatus();
++  WiFiClass::mode(WIFI_STA);
++
++  ESP_ERROR_CHECK(esp_wifi_set_promiscuous(true));
++  uint8_t primaryChan = 10;
++  wifi_second_chan_t secondChan = WIFI_SECOND_CHAN_NONE;
++  esp_wifi_set_channel(primaryChan, secondChan);
++  ESP_ERROR_CHECK(esp_wifi_set_protocol(WIFI_IF_STA, WIFI_PROTOCOL_11B|WIFI_PROTOCOL_11G));
++  ESP_ERROR_CHECK(esp_wifi_set_promiscuous(false));
++  ESP_ERROR_CHECK(esp_wifi_scan_stop());
++
++  WiFiManager wm;
++  bool res = wm.autoConnect(""iohc-setup"");
++  if (!res) {
++    Serial.println(",Consistent
+3126908895,Refactor file utilities and extract JSON/YAML helpers,,,Unavailable
+3158020985,[Agent] Extract save preparation logic,"Summary: Refactored SaveLoadService to delegate save preparation to a new module. Added `savePreparation.js` for cloning, metadata setup, and serialization. Updated tests to spy on the new function.
+
+Testing Done:
+- [x] Code formatted `npx prettier --write src/persistence/saveLoadService.js src/persistence/savePreparation.js tests/persistence/saveLoadService.test.js`
+- [x] Lint passes `npx eslint src/persistence/saveLoadService.js src/persistence/savePreparation.js tests/persistence/saveLoadService.test.js`
+- [x] Root tests `npm run test`
+- [x] Proxy tests `cd llm-proxy-server && npm run test`
+
+
+------
+https://chatgpt.com/codex/tasks/task_e_6853185ffb50833184c5f7789f134d0c","Changed files (3): src/persistence/saveLoadService.js, src/persistence/savePreparation.js, tests/persistence/saveLoadService.test.js
+--- src/persistence/saveLoadService.js (modified, +9 -47)
+@@ -3,6 +3,9 @@ import GameStateSerializer from './gameStateSerializer.js';
+ import SaveValidationService from './saveValidationService.js';
+ import { buildManualFileName, manualSavePath } from '../utils/savePathUtils.js';
+ import SaveFileRepository from './saveFileRepository.js';
++import { setupService } from '../utils/serviceInitializerUtils.js';
++import { prepareState } from './savePreparation.js';
++import PersistenceErrorCodes from './persistenceErrors.js';
+ import BaseService from '../utils/serviceBase.js';
+ import { cloneAndValidateSaveState } from '../utils/saveStateUtils.js';
+ import {
+@@ -14,7 +17,6 @@ import {
+   createPersistenceSuccess,
+   normalizePersistenceFailure,
+ } from '../utils/persistenceResultUtils.js';
+-import { wrapPersistenceOperation } from '../utils/persistenceErrorUtils.js';
+ import { isValidSaveString } from './saveInputValidators.js';
+ 
+ // --- Type Imports ---
+@@ -113,28 +115,6 @@ class SaveLoadService extends BaseService {
+     return { success: true };
+   }
+ 
+-  /**
+-   * Deep clones and augments the provided game state for saving.
+-   *
+-   * @param {string} saveName - Name of the save slot.
+-   * @param {SaveGameStructure} obj - Original game state object.
+-   * @returns {import('./persistenceTypes.js').PersistenceResult<SaveGameStructure>}
+-   *   Result containing the cloned object or error.
+-   * @private
+-   */
+-  #cloneAndPrepareState(saveName, obj) {
+-    const cloneResult = cloneAndValidateSaveState(obj, this.#logger);
+-    if (!clone
+--- src/persistence/savePreparation.js (added, +62 -0)
+@@ -0,0 +1,62 @@
++// src/persistence/savePreparation.js
++
++import { cloneAndValidateSaveState } from '../utils/saveStateUtils.js';
++import { createPersistenceSuccess } from '../utils/persistenceResultUtils.js';
++import { wrapPersistenceOperation } from '../utils/persistenceErrorUtils.js';
++
++/** @typedef {import('../interfaces/coreServices.js').ILogger} ILogger */
++/** @typedef {import('./gameStateSerializer.js').default} GameStateSerializer */
++/** @typedef {import('../interfaces/ISaveLoadService.js').SaveGameStructure} SaveGameStructure */
++
++/**
++ * Deep clones and augments the provided game state for saving.
++ *
++ * @param {string} saveName - Name of the save slot.
++ * @param {SaveGameStructure} obj - Original game state object.
++ * @param {ILogger} logger - Logging service.
++ * @returns {import('./persistenceTypes.js').PersistenceResult<SaveGameStructure>}
++ *   Result containing the cloned object or error.
++ */
++export function cloneAndPrepareState(saveName, obj, logger) {
++  const cloneResult = cloneAndValidateSaveState(obj, logger);
++  if (!cloneResult.success || !cloneResult.data) {
++    return { success: false, error: cloneResult.error };
++  }
++
++  /** @type {SaveGameStructure} */
++  const cloned = cloneResult.data;
++  cloned.metadata = { ...(cloned.metadata || {}), saveName };
++  cloned.integrityChecks = { ...(cloned.integrityChecks || {}) };
++  return createPersistenceSuccess(cloned);
++}
++
++/**
++ * Prepares and serializes game state data for saving.
++ *
++ * @param
+--- tests/persistence/saveLoadService.test.js (modified, +18 -0)
+@@ -1,6 +1,7 @@
+ import { describe, it, beforeEach, expect, jest } from '@jest/globals';
+ import SaveLoadService from '../../src/persistence/saveLoadService.js';
+ import SaveFileRepository from '../../src/persistence/saveFileRepository.js';
++import * as savePreparation from '../../src/persistence/savePreparation.js';
+ import {
+   PersistenceError,
+   PersistenceErrorCodes,
+@@ -69,6 +70,7 @@ describe('SaveLoadService', () => {
+     serializer = createMockGameStateSerializer();
+     validationService = createMockSaveValidationService();
+     logger = createMockLogger();
++    jest.spyOn(savePreparation, 'prepareState');
+     const saveFileRepository = new SaveFileRepository({
+       logger,
+       storageProvider,
+@@ -82,6 +84,10 @@ describe('SaveLoadService', () => {
+     });
+   });
+ 
++  afterEach(() => {
++    jest.restoreAllMocks();
++  });
++
+   describe('saveManualGame', () => {
+     it('creates a manual save successfully', async () => {
+       // Arrange
+@@ -108,6 +114,17 @@ describe('SaveLoadService', () => {
+       const passedObj = serializer.serializeAndCompress.mock.calls[0][0];
+       expect(passedObj.metadata.saveName).toBe(name);
+       expect(passedObj.integrityChecks).toEqual({});
++      expect(savePreparation.prepareState).toHaveBeenCalledWith(
++        name,
++        state,
++        serializer,
++        expect.objectContaining({
++          debug: expect.any(Function),
++          info: expect.any(Function),
++          warn: expect.any(Function),
++          error: e",Consistent
+3241949970,"[worker,trainer] refactor: Move config files from trainer to workers module","# Refactor: Update import paths from submodules to top-level config module
+
+## Summary
+
+This PR refactors the import paths throughout the codebase to simplify the module structure for configuration classes. All imports and `_target_` fields have been updated from submodule paths (like `verl.workers.config.actor.ActorConfig`) to top-level module paths (like `verl.workers.config.ActorConfig`).
+
+**Key Changes:**
+- **Import statements**: Updated in test files to import from `verl.workers.config` instead of submodules
+- **YAML `_target_` fields**: Updated in all configuration files to use simplified paths
+- **Generated config files**: Automatically updated to reflect the new import paths
+
+**Files Modified:**
+- 2 test files in `tests/workers/config/`
+- 8 YAML configuration files in `verl/trainer/config/`
+- Auto-generated configuration files
+
+## Review & Testing Checklist for Human
+
+- [ ] **Verify end-to-end config instantiation works** - Test that YAML configs with `_target_` fields can successfully instantiate the intended classes
+- [ ] **Run integration tests** - Ensure the training/inference pipelines still work with the new import paths
+- [ ] **Check for missed references** - Search codebase for any remaining old import paths that might have been overlooked
+
+---
+
+### Diagram
+
+```mermaid
+%%{ init : { ""theme"" : ""default"" }}%%
+graph TD
+    subgraph ""verl/workers/config/""
+        Init[""__init__.py<br/>(exports all classes)""]:::context
+        Actor[""actor.py<br/>(class definitions)""]:::context
+        Critic[""critic.py<br/>(class definitions)""]:::context
+    end
+    
+    subgraph ""Test Files""
+        ActorTest[""test_actor_config_on_cpu.py""]:::major-edit
+        CriticTest[""test_critic_config_on_cpu.py""]:::major-edit
+    end
+    
+    subgraph ""YAML Configs""
+        ActorYAML[""actor/*.yaml<br/>(3 files)""]:::major-edit
+        CriticYAML[""critic/*.yaml<br/>(3 files)""]:::major-edit
+        Generated[""_generated_*.yaml<br/>(2 files)""]:::major-edit
+    end
+    
+    Init --> ActorTest
+    Init --> CriticTest
+    Init --> ActorYAML
+    Init --> CriticYAML
+    Init --> Generated
+    
+    Actor --> Init
+    Critic --> Init
+    
+    subgraph Legend
+        L1[Major Edit]:::major-edit
+        L2[Minor Edit]:::minor-edit
+        L3[Context/No Edit]:::context
+    end
+
+classDef major-edit fill:#90EE90
+classDef minor-edit fill:#87CEEB
+classDef context fill:#FFFFFF
+```
+
+### Notes
+
+- The `verl/workers/config/__init__.py` file already had the necessary exports, making this refactoring straightforward
+- Pre-commit hooks automatically regenerated the config files with the correct new paths
+- Unit tests pass, but integration testing is recommended to ensure no hidden dependencies were broken
+- This change simplifies the import structure while maintaining all existing functionality
+
+**Session Info:**
+- Link to Devin run: https://app.devin.ai/sessions/3d3bdc62cae346a6b33c3d1698ae2ea7
+- Requested by: @eric-haibin-lin","Changed files (18): tests/workers/config/test_actor_config_on_cpu.py, tests/workers/config/test_critic_config_on_cpu.py, verl/trainer/config/__init__.py, verl/trainer/config/_generated_ppo_megatron_trainer.yaml, verl/trainer/config/_generated_ppo_trainer.yaml, verl/trainer/config/actor.py, verl/trainer/config/actor/actor.yaml, verl/trainer/config/actor/dp_actor.yaml, verl/trainer/config/actor/megatron_actor.yaml, verl/trainer/config/config.py, verl/trainer/config/critic.py, verl/trainer/config/critic/critic.yaml, verl/trainer/config/critic/dp_critic.yaml, verl/trainer/config/critic/megatron_critic.yaml, verl/workers/config/__init__.py, verl/workers/config/actor.py, verl/workers/config/critic.py, verl/workers/config/engine.py
+--- tests/workers/config/test_actor_config_on_cpu.py (renamed, +6 -6)
+@@ -15,8 +15,8 @@
+ import os
+ import unittest
+ 
+-from verl.trainer.config import ActorConfig, FSDPActorConfig, MegatronActorConfig
+ from verl.utils.config import omega_conf_to_dataclass
++from verl.workers.config import ActorConfig, FSDPActorConfig, MegatronActorConfig
+ 
+ 
+ class TestActorConfig(unittest.TestCase):
+@@ -25,13 +25,13 @@ class TestActorConfig(unittest.TestCase):
+     def test_config_inheritance(self):
+         """"""Test that the inheritance hierarchy works correctly.""""""
+         megatron_dict = {
+-            ""_target_"": ""verl.trainer.config.MegatronActorConfig"",
++            ""_target_"": ""verl.workers.config.MegatronActorConfig"",
+             ""strategy"": ""megatron"",
+             ""ppo_mini_batch_size"": 256,
+             ""clip_ratio"": 0.2,
+         }
+         fsdp_dict = {
+-            ""_target_"": ""verl.trainer.config.FSDPActorConfig"",
++            ""_target_"": ""verl.workers.config.FSDPActorConfig"",
+             ""strategy"": ""fsdp"",
+             ""ppo_mini_batch_size"": 256,
+             ""clip_ratio"": 0.2,
+@@ -85,7 +85,7 @@ def test_megatron_actor_config_from_yaml(self):
+     def test_config_get_method(self):
+         """"""Test the get method for backward compatibility.""""""
+         config_dict = {
+-            ""_target_"": ""verl.trainer.config.ActorConfig"",
++            ""_target_"": ""verl.workers.config.ActorConfig"",
+             ""strategy"": ""fsdp"",
+             ""ppo_mini_batch_size"": 256,
+         }
+@@ -100,7 +100,7 @@ def test_config_get_method(self):
+     def test_config_
+--- tests/workers/config/test_critic_config_on_cpu.py (renamed, +1 -1)
+@@ -18,9 +18,9 @@
+ import pytest
+ from hydra import compose, initialize_config_dir
+ 
+-from verl.trainer.config import CriticConfig, FSDPCriticConfig, MegatronCriticConfig
+ from verl.utils.config import omega_conf_to_dataclass
+ from verl.utils.profiler import ProfilerConfig
++from verl.workers.config import CriticConfig, FSDPCriticConfig, MegatronCriticConfig
+ 
+ 
+ class TestCriticConfig:
+--- verl/trainer/config/__init__.py (modified, +0 -9)
+@@ -12,20 +12,11 @@
+ # See the License for the specific language governing permissions and
+ # limitations under the License.
+ 
+-from .actor import ActorConfig, FSDPActorConfig, MegatronActorConfig, PolicyLossConfig
+ from .algorithm import AlgoConfig, FilterGroupsConfig, KLControlConfig, PFPPOConfig
+-from .critic import CriticConfig, FSDPCriticConfig, MegatronCriticConfig
+ 
+ __all__ = [
+-    ""ActorConfig"",
+     ""AlgoConfig"",
+-    ""CriticConfig"",
+     ""FilterGroupsConfig"",
+-    ""FSDPActorConfig"",
+-    ""FSDPCriticConfig"",
+     ""KLControlConfig"",
+-    ""MegatronActorConfig"",
+-    ""MegatronCriticConfig"",
+     ""PFPPOConfig"",
+-    ""PolicyLossConfig"",
+ ]
+--- verl/trainer/config/_generated_ppo_megatron_trainer.yaml (modified, +2 -2)
+@@ -5,7 +5,7 @@
+ 
+ actor_rollout_ref:
+   actor:
+-    _target_: verl.trainer.config.MegatronActorConfig
++    _target_: verl.workers.config.MegatronActorConfig
+     strategy: megatron
+     ppo_mini_batch_size: 256
+     ppo_micro_batch_size: null
+@@ -280,7 +280,7 @@ data:
+     path: null
+     name: null
+ critic:
+-  _target_: verl.trainer.config.MegatronCriticConfig
++  _target_: verl.workers.config.MegatronCriticConfig
+   rollout_n: ${oc.select:actor_rollout_ref.rollout.n,1}
+   strategy: megatron
+   enable: null
+--- verl/trainer/config/_generated_ppo_trainer.yaml (modified, +2 -2)
+@@ -5,7 +5,7 @@
+ 
+ actor_rollout_ref:
+   actor:
+-    _target_: verl.trainer.config.FSDPActorConfig
++    _target_: verl.workers.config.FSDPActorConfig
+     strategy: fsdp
+     ppo_mini_batch_size: 256
+     ppo_micro_batch_size: null
+@@ -249,7 +249,7 @@ data:
+     path: null
+     name: null
+ critic:
+-  _target_: verl.trainer.config.FSDPCriticConfig
++  _target_: verl.workers.config.FSDPCriticConfig
+   rollout_n: ${oc.select:actor_rollout_ref.rollout.n,1}
+   strategy: fsdp
+   enable: null
+--- verl/trainer/config/actor.py (modified, +0 -224)
+@@ -11,227 +11,3 @@
+ # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ # See the License for the specific language governing permissions and
+ # limitations under the License.
+-
+-from dataclasses import dataclass, field
+-from typing import Any, Optional
+-
+-from verl.base_config import BaseConfig
+-
+-
+-@dataclass
+-class PolicyLossConfig(BaseConfig):
+-    """"""Configuration for policy loss computation.
+-
+-    The inheritance from BaseConfig provides omegaconf.DictConfig-like interface for a dataclass config.
+-
+-    Args:
+-        loss_mode (str): Loss function mode. Options: 'vanilla', 'clip-cov', 'kl-cov', 'gpg'.
+-        clip_cov_ratio (float): Ratio of tokens to be clipped for clip-cov loss.
+-        clip_cov_lb (float): Lower bound for clip-cov loss.
+-        clip_cov_ub (float): Upper bound for clip-cov loss.
+-        kl_cov_ratio (float): Ratio of tokens to be applied KL penalty for kl-cov loss.
+-        ppo_kl_coef (float): KL divergence penalty coefficient.
+-    """"""
+-
+-    _frozen_fields = [""loss_mode"", ""clip_cov_ratio"", ""clip_cov_lb"", ""clip_cov_ub"", ""kl_cov_ratio"", ""ppo_kl_coef""]
+-
+-    loss_mode: str = ""vanilla""
+-    clip_cov_ratio: float = 0.0002
+-    clip_cov_lb: float = 1.0
+-    clip_cov_ub: float = 5.0
+-    kl_cov_ratio: float = 0.0002
+-    ppo_kl_coef: float = 0.1
+",Inconsistent
+3267006933,Extract MatterJS physics logic into separate abstraction layer,,,Unavailable
+3136153495,refactor(trezor): move authentication and initialization logic to SDK,"This is a concept solution that moves the Trezor initialization and authentication flow from the example BLoC to the SDK `KomodoDefiAuth` class & package.
+
+Two issues that make integrating the trezor login flow with the current SDK difficult:
+- Trezor login is a multi-step process that uses task-based RPCs, so Stream-based versions of the signin and register methods are required.
+- Async user inputs (i.e. passphrase or pin) need to be sent to trezor as part of login process.
+
+Solution implemented in this PR:
+- Add stream-based `signInStream` and `registerStream` functions to `KomodoDefiAuth` with a new Authentication state/status class.
+  - Alternative (breaking): modify the existing functions to return `Stream` 
+- Add input methods for passphrase and pin to `KomodoDefiAuth`
+  - Alternative 1: Ask user for passphrase before starting trezor sign-in and pass it through the existing wallet password field.
+  - Alternative 2: SDK consumers use device-specific managers (e.g. `sdk.trezor.sendPassphrase`).
+
+<!-- This is an auto-generated comment: release notes by coderabbit.ai -->
+
+## Summary by CodeRabbit
+
+- **New Features**
+  - Added streaming authentication and registration methods with real-time status updates, including Trezor hardware wallet support.
+  - Introduced new APIs for handling Trezor device PIN, passphrase, and initialization cancellation.
+  - Added new authentication state and status types for improved state management.
+
+- **Improvements**
+  - Refactored Trezor authentication to use a streamlined, reactive, stream-based approach.
+  - Unified authentication status enums for consistent state reporting across local and hardware wallet flows.
+
+- **Removals**
+  - Removed legacy classes and methods for local authentication and biometric services.
+  - Deprecated and removed direct access to TrezorManager from the SDK.
+
+- **Bug Fixes**
+  - Updated exports and internal APIs to reflect new authentication and Trezor integration structure.
+
+- **Chores**
+  - Added configuration and dev dependencies for automated index generation.
+
+<!-- end of auto-generated comment: release notes by coderabbit.ai -->","Changed files (23): packages/komodo_defi_local_auth/index_generator.yaml, packages/komodo_defi_local_auth/lib/komodo_defi_local_auth.dart, packages/komodo_defi_local_auth/lib/src/auth/_auth_index.dart, packages/komodo_defi_local_auth/lib/src/auth/auth_bloc.dart, packages/komodo_defi_local_auth/lib/src/auth/auth_repository.dart, packages/komodo_defi_local_auth/lib/src/auth/auth_state.dart, packages/komodo_defi_local_auth/lib/src/auth/biometric_service.dart, packages/komodo_defi_local_auth/lib/src/auth/models/user.dart, packages/komodo_defi_local_auth/lib/src/komodo_defi_local_auth.dart, packages/komodo_defi_local_auth/lib/src/trezor/_trezor_index.dart, packages/komodo_defi_local_auth/lib/src/trezor/trezor_auth_service.dart, packages/komodo_defi_local_auth/lib/src/trezor/trezor_exception.dart, packages/komodo_defi_local_auth/lib/src/trezor/trezor_initialization_state.dart, packages/komodo_defi_local_auth/lib/src/trezor/trezor_repository.dart, packages/komodo_defi_local_auth/pubspec.yaml, packages/komodo_defi_sdk/example/lib/blocs/auth/auth_bloc.dart, packages/komodo_defi_sdk/example/lib/blocs/auth/auth_state.dart, packages/komodo_defi_sdk/example/lib/blocs/auth/trezor_auth_mixin.dart, packages/komodo_defi_sdk/index_generator.yaml, packages/komodo_defi_sdk/lib/komodo_defi_sdk.dart, packages/komodo_defi_sdk/lib/src/_internal_exports.dart, packages/komodo_defi_sdk/lib/src/bootstrap.dart, packages/komodo_defi_sdk/lib/src/komodo_defi_sdk.dart
+--- packages/komodo_defi_local_auth/index_generator.yaml (added, +32 -0)
+@@ -0,0 +1,32 @@
++# Used to generate Dart index file. Can be ran with `dart run index_generator`
++# from this package's root directory.
++# See https://pub.dev/packages/index_generator for more information.
++index_generator:
++  page_width: 80
++  exclude:
++    - ""**.g.dart""
++    - ""**.freezed.dart""
++    - ""**_extension.dart""
++
++  libraries:
++    - directory_path: lib/src/auth
++      file_name: _auth_index
++      name: _auth
++      exclude:
++        - ""{_,**/_}*.dart""
++      comments: |
++        (Internal/private) Generated by the `index_generator` package with the `index_generator.yaml` configuration file.
++      docs: |
++        Internal/private classes related to the Auth integration of the Komodo DeFi Framework ecosystem.
++      disclaimer: false
++
++    - directory_path: lib/src/trezor
++      file_name: _trezor_index
++      name: _trezor
++      exclude:
++        - ""{_,**/_}*.dart""
++      comments: |
++        (Internal/private) Generated by the `index_generator` package with the `index_generator.yaml` configuration file.
++      docs: |
++        Internal/private classes related to the Trezor integration of the Komodo DeFi Framework ecosystem.
++      disclaimer: false
+--- packages/komodo_defi_local_auth/lib/komodo_defi_local_auth.dart (modified, +6 -3)
+@@ -1,5 +1,8 @@
+-/// A package responsible for managing and abstracting out an authentication service on top of the API's methods
+-library;
++/// A package responsible for managing and abstracting out an authentication
++/// service on top of the API's methods
++library komodo_defi_local_auth;
+ 
+-export 'src/auth/models/user.dart';
++export 'src/auth/_auth_index.dart'
++    show AuthenticationState, AuthenticationStatus;
+ export 'src/komodo_defi_local_auth.dart';
++export 'src/trezor/_trezor_index.dart';
+--- packages/komodo_defi_local_auth/lib/src/auth/_auth_index.dart (added, +8 -0)
+@@ -0,0 +1,8 @@
++// (Internal/private) Generated by the `index_generator` package with the `index_generator.yaml` configuration file.
++
++/// Internal/private classes related to the Auth integration of the Komodo DeFi Framework ecosystem.
++library _auth;
++
++export 'auth_service.dart';
++export 'auth_state.dart';
++export 'storage/secure_storage.dart';
+--- packages/komodo_defi_local_auth/lib/src/auth/auth_bloc.dart (removed, +0 -163)
+@@ -1,163 +0,0 @@
+-// // lib/src/komodo_defi_local_auth.dart
+-
+-// import 'dart:async';
+-
+-// import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+-// import 'package:komodo_defi_framework/komodo_defi_framework.dart';
+-// import 'package:komodo_defi_local_auth/src/auth/auth_result.dart';
+-// import 'package:komodo_defi_local_auth/src/auth/auth_service.dart';
+-// import 'package:komodo_defi_local_auth/src/auth/biometric_service.dart';
+-// import 'package:komodo_defi_local_auth/src/auth/kdf_user.dart';
+-
+-// /// A package responsible for managing and abstracting out an authentication service
+-// /// on top of the Komodo DeFi Framework API's methods.
+-// class KomodoDefiLocalAuth {
+-//   final KomodoDefiFramework _kdf;
+-//   final AuthService _authService;
+-//   final BiometricService _biometricService;
+-//   final FlutterSecureStorage _secureStorage;
+-
+-//   KdfUser? _currentUser;
+-//   final _authStateController = StreamController<KdfUser?>.broadcast();
+-//   bool _initialized = false;
+-
+-//   /// Creates a new instance of [KomodoDefiLocalAuth].
+-//   ///
+-//   /// Requires an instance of [KomodoDefiFramework].
+-//   KomodoDefiLocalAuth(this._kdf)
+-//       : _authService = AuthService(_kdf),
+-//         _biometricService = BiometricService(),
+-//         _secureStorage = const FlutterSecureStorage();
+-
+-//   /// Initializes the authentication service.
+-//   ///
+-//   /// This method should be called before using any other methods of this class.
+-//   /// It re
+--- packages/komodo_defi_local_auth/lib/src/auth/auth_repository.dart (removed, +0 -40)
+@@ -1,40 +0,0 @@
+-// // lib/src/auth/auth_repository.dart
+-
+-// import 'package:komodo_defi_local_auth/src/auth/auth_service.dart';
+-// import 'package:komodo_defi_local_auth/src/auth/biometric_service.dart';
+-
+-// class AuthRepository {
+-//   final AuthService _authService;
+-//   final BiometricService _biometricService;
+-
+-//   AuthRepository(this._authService, this._biometricService);
+-
+-//   Future<bool> login(String accountId, String password) async {
+-//     return await _authService.login(accountId, password);
+-//   }
+-
+-//   Future<String?> loginWithSeed(String seed) async ",Consistent
+3189106483,Move data storage to Firestore,"## Summary
+- add Firebase initialization
+- implement Firestore service with async CRUD helpers
+- refactor Auth context and dashboards to use Firestore
+- remove old localStorage based db service
+- add CartItem type and firebase dependency
+
+## Testing
+- `npm run build` *(fails: vite not found)*
+
+------
+https://chatgpt.com/codex/tasks/task_e_6862b82dd6a48330b45bf78a38e92a2b","Changed files (9): components/ProductCard.tsx, contexts/AuthContext.tsx, firebase.ts, package.json, pages/BuyerDashboard.tsx, pages/SellerDashboard.tsx, services/db.ts, services/firestore.ts, types.ts
+--- components/ProductCard.tsx (modified, +8 -5)
+@@ -1,6 +1,6 @@
+ import React, { useState, useEffect } from 'react';
+ import { Product, User } from '../types';
+-import { db } from '../services/db';
++import { getUserById } from '../services/firestore';
+ import Button from './Button';
+ import { ShoppingCart, DollarSign, User as UserIcon } from 'lucide-react';
+ 
+@@ -14,10 +14,13 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, onAddToCart, onBuyNo
+     const [seller, setSeller] = useState<User | null>(null);
+ 
+     useEffect(() => {
+-        const sellerData = db.getUserById(product.sellerId);
+-        if (sellerData) {
+-            setSeller(sellerData);
+-        }
++        const load = async () => {
++            const sellerData = await getUserById(product.sellerId);
++            if (sellerData) {
++                setSeller(sellerData);
++            }
++        };
++        load();
+     }, [product.sellerId]);
+ 
+     return (
+--- contexts/AuthContext.tsx (modified, +15 -19)
+@@ -1,6 +1,10 @@
+ import React, { createContext, useState, useContext, useEffect, useCallback, ReactNode } from 'react';
+ import { User, Role } from '../types';
+-import { db } from '../services/db';
++import {
++    loginUser as loginUserService,
++    getUserById,
++    updateUser as updateUserService,
++} from '../services/firestore';
+ 
+ interface AuthContextType {
+     user: User | null;
+@@ -18,39 +22,31 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
+     const [loading, setLoading] = useState(true);
+ 
+     useEffect(() => {
+-        try {
+-            const storedUserId = localStorage.getItem('sellAnything_userId');
+-            if (storedUserId) {
+-                const loggedInUser = db.getUserById(JSON.parse(storedUserId));
+-                if (loggedInUser) {
+-                    setUser(loggedInUser);
+-                }
++        const load = async () => {
++            try {
++                // In a real app this would use Firebase Auth
++            } finally {
++                setLoading(false);
+             }
+-        } catch(e) {
+-            console.error(""Failed to parse user from storage"", e);
+-            localStorage.removeItem('sellAnything_userId');
+-        } finally {
+-            setLoading(false);
+-        }
++        };
++        load();
+     }, []);
+ 
+-    const login = useCallback((email: string) => {
++    const login = useCallback(async (email: string) => {
+         setLoading(true);
+-        const loggedInUser = db.logi
+--- firebase.ts (added, +15 -0)
+@@ -0,0 +1,15 @@
++import { initializeApp } from 'firebase/app';
++import { getFirestore } from 'firebase/firestore';
++
++const firebaseConfig = {
++  apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
++  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
++  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID,
++  storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET,
++  messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID,
++  appId: import.meta.env.VITE_FIREBASE_APP_ID,
++};
++
++const app = initializeApp(firebaseConfig);
++export const firestore = getFirestore(app);
++export default app;
+--- package.json (modified, +2 -1)
+@@ -11,7 +11,8 @@
+   ""dependencies"": {
+     ""react"": ""^19.1.0"",
+     ""react-dom"": ""^19.1.0"",
+-    ""lucide-react"": ""^0.525.0""
++    ""lucide-react"": ""^0.525.0"",
++    ""firebase"": ""^9.0.0""
+   },
+   ""devDependencies"": {
+     ""@types/node"": ""^22.14.0"",
+--- pages/BuyerDashboard.tsx (modified, +29 -12)
+@@ -1,6 +1,12 @@
+ import React, { useState, useMemo, useEffect } from 'react';
+ import { Product, Order } from '../types';
+-import { db } from '../services/db';
++import {
++    getProducts,
++    getOrdersByBuyer,
++    addToCart as addToCartService,
++    createOrder,
++    getProductById,
++} from '../services/firestore';
+ import { useAuth } from '../contexts/AuthContext';
+ import ProductCard from '../components/ProductCard';
+ import { Search, X, ShoppingBag } from 'lucide-react';
+@@ -9,32 +15,40 @@ const BuyerDashboard: React.FC = () => {
+     const { user } = useAuth();
+     const [products, setProducts] = useState<Product[]>([]);
+     const [orders, setOrders] = useState<Order[]>([]);
++    const [loading, setLoading] = useState(true);
+     const [searchTerm, setSearchTerm] = useState('');
+     const [categoryFilter, setCategoryFilter] = useState('all');
+     const [priceFilter, setPriceFilter] = useState('all');
+     const [activeTab, setActiveTab] = useState('browse');
+ 
+     useEffect(() => {
+-        setProducts(db.getProducts());
+-        if (user) {
+-            setOrders(db.getOrdersByBuyer(user.id));
+-        }
++        const load = async () => {
++            const prods = await getProducts();
++            setProducts(prods);
++            if (user) {
++                const ords = await getOrdersByBuyer(user.id);
++                setOrders(ords);
++            }
++            setLoading(false);
++        };
++        load();
+     }, [user]);
+ 
+-    const handleAddToCart = (p
+--- pages/SellerDashboard.tsx (modified, +28 -11)
+@@ -1,7 +1,12 @@
+ import React, { useState, useEffect } from 'react';
+ import { Product } from '../types';
+ import { useAuth } from '../contexts/AuthContext';
+-import { db } from '../services/db';
++import {
++    getProductsBySeller,
++    addProduct as addProductService,
++    updateProduct as updateProductService,
++    deleteProduct as deleteProductService,
++} from '../services/firestore';
+ import Button from '../components/Button';
+ import Modal from '../components/Modal';
+ import { Plus, Edit, Trash2 } from 'lucide-react';
+@@ -11,11 +16,17 @@ const SellerDashboard: React.FC = () => {
+     const [products, setProducts] = useState<Product[]>([]);
+     const [isModalOpen, setIsModalOpen] = useState(false);
+     const [editingProduct, setEditingProduct] = useState<Pro",Out of scope
+3179553623,[Agent] extract portrait helpers,"## Summary
+- extract portrait helper methods to `portraitUtils`
+- refactor `EntityDisplayDataProvider` to use helpers
+- add unit tests for `portraitUtils`
+
+## Testing Done
+- `npm run format`
+- `npm run lint` *(fails: many existing warnings and errors)*
+- `npm run test`
+- `cd llm-proxy-server && npm run test`
+- `npm run start`
+
+------
+https://chatgpt.com/codex/tasks/task_e_685d64cef6e083319f41fd5d8c0da60c","Changed files (3): src/entities/entityDisplayDataProvider.js, src/entities/utils/portraitUtils.js, tests/unit/entities/utils/portraitUtils.test.js
+--- src/entities/entityDisplayDataProvider.js (modified, +15 -89)
+@@ -10,8 +10,7 @@ import { validateDependency } from '../utils/validationUtils.js';
+ import { ensureValidLogger } from '../utils/loggerUtils.js';
+ import { getEntityDisplayName } from '../utils/entityUtils.js';
+ import { isNonBlankString } from '../utils/textUtils.js';
+-import { safeDispatchError } from '../utils/safeDispatchErrorUtils.js';
+-import { extractModId } from '../utils/idUtils.js';
++import { buildPortraitInfo } from './utils/portraitUtils.js';
+ import { InvalidEntityIdError } from '../errors/invalidEntityIdError.js';
+ 
+ /**
+@@ -139,91 +138,6 @@ export class EntityDisplayDataProvider {
+     return callback(entity);
+   }
+ 
+-  /**
+-   * @description Constructs the resolved portrait path using the mod ID and image path.
+-   * @private
+-   * @param {string} modId - The identifier of the mod.
+-   * @param {string} imagePath - Raw image path from the portrait component.
+-   * @returns {string} The resolved portrait image path.
+-   */
+-  #buildPortraitPath(modId, imagePath) {
+-    return `/data/mods/${modId}/${imagePath}`;
+-  }
+-
+-  /**
+-   * @description Normalizes alternative text for portrait images.
+-   * @private
+-   * @param {string | undefined} rawAltText - Alt text from the portrait component.
+-   * @returns {string | null} Trimmed alt text or null if not provided.
+-   */
+-  #buildAltText(rawAltText) {
+-    return isNonBlankString(rawAltText) ? rawAltText.trim() : null;
+-  }
+-
+-  /**
+-   * @description Builds portrait path and alt text for an entity.
+-   * @private
+--- src/entities/utils/portraitUtils.js (added, +101 -0)
+@@ -0,0 +1,101 @@
++// src/entities/utils/portraitUtils.js
++
++import { isNonBlankString } from '../../utils/textUtils.js';
++import { safeDispatchError } from '../../utils/safeDispatchErrorUtils.js';
++import { extractModId } from '../../utils/idUtils.js';
++import { PORTRAIT_COMPONENT_ID } from '../../constants/componentIds.js';
++
++/**
++ * @module portraitUtils
++ * @description Helper utilities for building entity portrait data.
++ */
++
++/**
++ * @description Constructs the resolved portrait path using the mod ID and image path.
++ * @param {string} modId - The identifier of the mod.
++ * @param {string} imagePath - Raw image path from the portrait component.
++ * @returns {string} The resolved portrait image path.
++ */
++export function buildPortraitPath(modId, imagePath) {
++  return `/data/mods/${modId}/${imagePath}`;
++}
++
++/**
++ * @description Normalizes alternative text for portrait images.
++ * @param {string | undefined} rawAltText - Alt text from the portrait component.
++ * @returns {string | null} Trimmed alt text or null if not provided.
++ */
++export function buildAltText(rawAltText) {
++  return isNonBlankString(rawAltText) ? rawAltText.trim() : null;
++}
++
++/**
++ * @description Builds portrait path and alt text for an entity.
++ * @param {import('../entity.js').default} entity - The entity instance to read portrait data from.
++ * @param {string} contextMsg - The calling method name for log messages.
++ * @param {import('../../interfaces/coreServices.js').ILogger} logger - Logger
+--- tests/unit/entities/utils/portraitUtils.test.js (added, +145 -0)
+@@ -0,0 +1,145 @@
++import { describe, it, expect, beforeEach, jest } from '@jest/globals';
++import {
++  buildPortraitPath,
++  buildAltText,
++  buildPortraitInfo,
++} from '../../../../src/entities/utils/portraitUtils.js';
++import { safeDispatchError } from '../../../../src/utils/safeDispatchErrorUtils.js';
++
++jest.mock('../../../../src/utils/safeDispatchErrorUtils.js', () => ({
++  safeDispatchError: jest.fn(),
++}));
++
++const LOG_PREFIX = '[EntityDisplayDataProvider]';
++
++describe('portraitUtils', () => {
++  describe('buildPortraitPath', () => {
++    it('constructs a mod-relative path', () => {
++      expect(buildPortraitPath('core', 'img.png')).toBe(
++        '/data/mods/core/img.png'
++      );
++    });
++  });
++
++  describe('buildAltText', () => {
++    it('trims non-blank text', () => {
++      expect(buildAltText('  hero  ')).toBe('hero');
++    });
++
++    it('returns null for blank text', () => {
++      expect(buildAltText('')).toBeNull();
++      expect(buildAltText('   ')).toBeNull();
++    });
++  });
++
++  describe('buildPortraitInfo', () => {
++    let logger;
++    let dispatcher;
++
++    beforeEach(() => {
++      logger = {
++        info: jest.fn(),
++        warn: jest.fn(),
++        error: jest.fn(),
++        debug: jest.fn(),
++      };
++      dispatcher = { dispatch: jest.fn() };
++      safeDispatchError.mockClear();
++    });
++
++    it('returns path and alt text when data valid', () => {
++      const entity = {
++        id: 'e1',
++        definitionId: 'core:test',
++        ",Consistent
